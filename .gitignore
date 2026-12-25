@@ -21,6 +21,7 @@ frontend/.vite/
 # Local Runtime / Caches
 .pytest_cache/
 .mypy_cache/
+unsloth_compiled_cache/
 tmp/
 *.tmp
 
