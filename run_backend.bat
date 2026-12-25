@@ -1,7 +1,7 @@
 @echo off
 setlocal
 echo ====================================================
-echo Chancellor AI — Starting Backend (FastAPI :8000)
+echo Chancellor AI - Starting Backend (FastAPI :8000)
 echo ====================================================
 cd /d "%~dp0"
 

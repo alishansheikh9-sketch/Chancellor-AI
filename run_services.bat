@@ -1,7 +1,7 @@
 @echo off
 setlocal
 echo ====================================================
-echo Chancellor AI — Service Readiness Launcher
+echo Chancellor AI - Service Readiness Launcher
 echo ====================================================
 cd /d "%~dp0"
 

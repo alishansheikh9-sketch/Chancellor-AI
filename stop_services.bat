@@ -1,7 +1,7 @@
 @echo off
 setlocal
 echo ====================================================
-echo Chancellor AI — Graceful Service Shutdown
+echo Chancellor AI - Graceful Service Shutdown
 echo ====================================================
 cd /d "%~dp0"
 
