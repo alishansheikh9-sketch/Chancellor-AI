@@ -1,7 +1,7 @@
 # CHANCELLOR ELECTRONICS — AI Business Assistant (Chancellor AI)
 **Project Roadmap & Progress Report**  
 **Status Date:** 25 December 2026  
-**Current Phase:** Phase 8 Completed (Audit & Stabilization) | Ready for Phase 9 (Model Fine-Tuning)
+**Current Phase:** Phase 9 Completed (Qwen3-4B QLoRA Fine-Tuning & Evaluation) | Ready for Phase 10 (RAG + Fine-Tuned Model Integration)
 
 ---
 
@@ -36,7 +36,7 @@ The assistant answers customer and staff queries regarding product availability,
 | **Business Database** | SQLite + SQLAlchemy | `chancellor.db` (23 products seeded; SQL Server-ready via `DATABASE_URL`) | Active |
 | **Agentic AI** | LangGraph + LangChain | 6 tools + StateGraph (`agents/graph.py`) | Built (Phase 15 integration) |
 | **Frontend UI** | React 19 + Vite 8 | Apple Glass SPA (`frontend/src/App.jsx`) | Active |
-| **Fine-Tuning** | Unsloth (LoRA / QLoRA) | Dataset & script ready (`finetuning/`) | Pending GPU Run (Phase 9) |
+| **Fine-Tuning** | Unsloth + QLoRA (`.venv-finetuning`) | `unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit` (`r=16`, `cu128` on RTX 5060) | Completed (`chancellor_lora/`) |
 
 ---
 

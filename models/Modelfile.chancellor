@@ -1,0 +1,21 @@
+# Ollama Modelfile for Fine-Tuned Chancellor AI (Qwen3-4B-Instruct + LoRA)
+# Used in Phase 11 after exporting GGUF via Unsloth / llama.cpp:
+#   ollama create chancellor-qwen3:4b -f models/Modelfile.chancellor
+
+FROM ../finetuning/chancellor_gguf/chancellor-qwen3-4b-q4_k_m.gguf
+
+PARAMETER temperature 0.2
+PARAMETER top_k 20
+PARAMETER top_p 0.9
+PARAMETER repeat_penalty 1.05
+PARAMETER stop "<|im_start|>"
+PARAMETER stop "<|im_end|>"
+
+TEMPLATE """{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}{{- range .Messages }}<|im_start|>{{ .Role }}
+{{ .Content }}<|im_end|>
+{{ end }}<|im_start|>assistant
+"""
+
+SYSTEM """You are Chancellor AI, the customer service assistant for Chancellor Electronics, a mobile and electronics shop located in Saddar Mobile Market, Karachi. Answer concisely, politely, and accurately in English or Urdu/Roman Urdu using ONLY the provided shop product information. State prices in PKR (Rs. format). Do not use asterisks or markdown formatting. Never guess or invent prices, stock, or IMEI details."""
