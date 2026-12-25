@@ -1,0 +1,91 @@
+{
+  "passed": 17,
+  "total": 17,
+  "results": [
+    {
+      "name": "16. Idempotent demo seeding (2nd run adds 0 duplicates)",
+      "ok": true,
+      "detail": "imei=12 sales=2 dealers=2"
+    },
+    {
+      "name": "3. bcrypt password hashing & verification",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "6. Unauthenticated mutation & IMEI requests rejected (401)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "4. JWT login, /auth/me & expired token rejection (401)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "5. Role-based access control (403 enforced server-side)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1. Product CRUD, duplicate check & safe archival",
+      "ok": true,
+      "detail": "new_pid=24"
+    },
+    {
+      "name": "2. Negative price & stock rejected (422)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "7-8. Stock add/deduct, StockLog tracking & negative prevention",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "9. IMEI validation, registration & duplicate prevention",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "12. IMEI masking enforced (STAFF masked, ADMIN full)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "10-11. Atomic sale, idempotency & sold-IMEI rejection",
+      "ok": true,
+      "detail": "stock 3->2"
+    },
+    {
+      "name": "13. Invalid payment method rejected (422)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "14. Device exchange diff calculation & atomic stock update",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "15. Admin DB backup & PRAGMA integrity_check",
+      "ok": true,
+      "detail": "chancellor_backup_20261225_181318.db"
+    },
+    {
+      "name": "17. Full IMEI numbers absent from audit logs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "18. Dealer ledger readiness overview",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "19. Isolated SQLite integrity check after all mutations",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

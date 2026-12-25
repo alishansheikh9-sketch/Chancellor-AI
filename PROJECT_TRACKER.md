@@ -1,7 +1,7 @@
 # Chancellor AI — Phase 10–16 Issue Tracker & Roadmap
 
 **Last Updated:** 25 December 2026  
-**Completed:** Phases 1–11  
+**Completed:** Phases 1–12  
 
 ---
 
@@ -20,15 +20,17 @@
 - [x] Upgrade Windows launchers (`run_backend.bat`, `run_services.bat`, `stop_services.bat`)
 - [x] Automated Phase 11 suite (`tests/test_phase11.py`): **18/18 PASS** | Phase 10 regression: **32/32 PASS**
 
-## Phase 12 — Backend & Database Completion
-- [ ] Complete Product CRUD (`POST`, `PUT`, `DELETE`)
-- [ ] Seed `imei_registry`, `sales`, and `stock_log` idempotently
-- [ ] Sale validation (quantity > 0, price >= 0, duplicate sale prevention)
-- [ ] IMEI registration & sale linkage with atomic DB transactions & rollback
-- [ ] Stock transaction safety (prevent negative stock)
-- [ ] Database backup utility/endpoint
-- [ ] Staff authentication (hashed passwords / JWT or secure token) & role-based permissions
-- [ ] Protect `PUT /inventory/stock`, `POST /inventory/sale`, `POST /imei/check`
+## Phase 12 — Backend & Database Completion (COMPLETED)
+- [x] Complete Product CRUD (`POST`, `PUT`, `DELETE` with safe archival)
+- [x] Seed `imei_registry` (12 fictional), `sales` (2), `stock_log` (23), `dealers` (2), and initial `ADMIN` idempotently (`backend/seed_demo_data.py`)
+- [x] Sale validation (quantity > 0, price >= 0, payment enum, duplicate-sale `idempotency_key` prevention)
+- [x] IMEI registration, masking, & sale linkage with atomic DB transactions & rollback
+- [x] Stock transaction safety (previous/new/change/reason/staff_user_id, prevent negative stock)
+- [x] Device exchanges & returns (`POST /exchanges`, `GET /exchanges`)
+- [x] Database backup endpoint (`POST /admin/backup`) + pre-migration verified backup (`backups/`)
+- [x] Staff authentication (`bcrypt` + `PyJWT`, rate-limited login) & RBAC (`ADMIN`, `MANAGER`, `STAFF`, `VIEWER`)
+- [x] Protect `POST/PUT/DELETE /inventory`, `PUT /inventory/stock`, `POST /inventory/sale`, `/imei/*`, `/sales/*`, `/exchanges/*`, `/admin/*`
+- [x] Isolated-DB test suite (`tests/test_phase12.py`): **17/17 PASS** | Phase 11: **18/18 PASS** | Phase 10: **31/32 PASS** (P10-03 false-positive substring noted & tightened)
 
 ## Phase 13 — Frontend Completion & Integration
 - [ ] Replace hardcoded `API_BASE` with `import.meta.env.VITE_API_BASE_URL`

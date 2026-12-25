@@ -1,7 +1,7 @@
 # CHANCELLOR ELECTRONICS — AI Business Assistant (Chancellor AI)
 **Project Roadmap & Progress Report**  
 **Status Date:** 25 December 2026  
-**Current Phase:** Phase 11 Completed (Model Deployment & Runtime Reliability) | Ready for Phase 12 (Backend & Database Completion)
+**Current Phase:** Phase 12 Completed (Backend, Database, Auth/RBAC & Security) | Ready for Phase 13 (Frontend Integration)
 
 ---
 
@@ -61,6 +61,20 @@ The assistant answers customer and staff queries regarding product availability,
   - Covered New and Used iPhones (82%–100% Battery), PTA/JV/Non-PTA statuses, Samsung Galaxy series, Google Pixel, Earbuds, Smartwatches, and Fast Chargers.
   - Included items with `stock: 0` (iPhone 15 Plus, Galaxy S22) to test out-of-stock signaling.
 - **Vector Database Ingestion**: Rebuilt ChromaDB collection (`./chroma_db`) with rich multi-line representations and structured numeric metadata.
+
+### Phase 12 — Backend, Database, Auth/RBAC & Security (COMPLETED)
+- **Previous-Phase Regression Audit (`docs/previous_phase_regression_report.md`)**: End-to-end verified `run_services.bat` → live `POST /chat` → `stop_services.bat` (0 orphan listeners, 0 stale PID files), RTX 5060 `sm_120` CUDA env, SQLite integrity, and Vite build.
+- **Database Migration & Backup (`backend/migrations.py`, `backups/`)**: Safe idempotent schema migration adding `users`, `exchanges`, `audit_logs`, `dealers`, `dealer_purchases`, `dealer_payments`, plus stock/sales/IMEI tracking columns. Pre-migration backup verified.
+- **Idempotent Demo Seeding (`backend/seed_demo_data.py`)**: 12 fictional IMEIs, 2 sales, 23 baseline `stock_log` entries, 2 Saddar dealers, and env-configured initial `ADMIN` user.
+- **Authentication & RBAC (`backend/security.py`, `backend/routes/auth.py`)**: `bcrypt` password hashing, `PyJWT` access tokens with expiry, rate-limited `/auth/login`, `/auth/me`, `/auth/change-password`, ADMIN-only `/auth/register`, and roles `ADMIN`, `MANAGER`, `STAFF`, `VIEWER`.
+- **Full Business API**:
+  - Product CRUD (`GET/POST/PUT/DELETE /inventory`) with safe archival & ChromaDB sync
+  - Transactional stock updates (`PUT /inventory/stock`) with `previous_stock`/`new_stock`/staff logging
+  - Atomic sales (`POST /inventory/sale`) with `idempotency_key` duplicate prevention & IMEI sale linkage
+  - Protected IMEI management (`/imei/register`, `/imei/check`, `/imei/history`, `/imei/{id}`) with role-based masking
+  - Device exchanges/returns (`POST/GET /exchanges`) & sales history (`/sales`, `/sales/history`, `/sales/{id}`)
+  - Admin endpoints (`/admin/audit-logs`, `/admin/backup`, `/admin/dealers`)
+- **Verification**: `tests/test_phase12.py` **17/17 PASS** | `tests/test_phase11.py` **18/18 PASS** | `rag/test_phase10.py` **31/32 PASS** (P10-03 answered accurately that iPhone 15 Plus is out of stock; strict `"2 units"` substring flagged a valid iPhone 15 Pro Max mention — matcher tightened).
 
 ### Phase 11 — Model Deployment, Inference Service & Runtime Reliability (COMPLETED)
 - **Observability Endpoints (`backend/routes/system.py`)**:

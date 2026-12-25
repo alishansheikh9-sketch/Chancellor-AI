@@ -20,7 +20,7 @@
     {
       "name": "GET /model/status (valid & no secrets leaked)",
       "ok": true,
-      "detail": "active_model=qwen3:4b gpu_free_mb=7267"
+      "detail": "active_model=qwen3:4b gpu_free_mb=7310"
     },
     {
       "name": "GET /model/info (verified metadata)",
@@ -35,7 +35,7 @@
     {
       "name": "GPU telemetry via nvidia-smi",
       "ok": true,
-      "detail": "NVIDIA GeForce RTX 5060 free=7267/8151 MB"
+      "detail": "NVIDIA GeForce RTX 5060 free=7310/8151 MB"
     },
     {
       "name": "GPU pre-flight detects insufficient VRAM",
@@ -75,17 +75,17 @@
     {
       "name": "Already-running worker reused (no duplicate PID)",
       "ok": true,
-      "detail": "pid=14912"
+      "detail": "pid=13272"
     },
     {
       "name": "3 concurrent POST /chat requests (single worker PID)",
       "ok": true,
-      "detail": "pid=14912"
+      "detail": "pid=13272"
     },
     {
       "name": "Graceful worker restart succeeds",
       "ok": true,
-      "detail": "old_pid=14912 new_pid=3048"
+      "detail": "old_pid=13272 new_pid=20936"
     },
     {
       "name": "Graceful worker shutdown releases port",

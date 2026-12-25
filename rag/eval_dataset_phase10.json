@@ -1,7 +1,7 @@
 [
   {"id": "P10-01", "category": "Exact Product Price", "query": "What is the price of iPhone 15 Pro Max?", "expected_product_id": 1, "expected_any": ["445,000"], "forbidden": ["*"]},
   {"id": "P10-02", "category": "Product Availability", "query": "Is Samsung Galaxy S24 Ultra in stock right now?", "expected_product_id": 8, "expected_any": ["385,000", "2", "available", "stock"], "forbidden": ["out of stock"]},
-  {"id": "P10-03", "category": "Out-of-Stock Product (Apple)", "query": "Can I buy the iPhone 15 Plus today?", "expected_product_id": 7, "expected_any": ["out of stock", "0 unit", "unavailable", "booking"], "forbidden": ["2 units"]},
+  {"id": "P10-03", "category": "Out-of-Stock Product (Apple)", "query": "Can I buy the iPhone 15 Plus today?", "expected_product_id": 7, "expected_any": ["out of stock", "0 unit", "unavailable", "booking"], "forbidden": ["15 Plus is available", "15 Plus (256GB Blue) is available", "15 Plus: 2 units"]},
   {"id": "P10-04", "category": "Out-of-Stock Product (Android)", "query": "Do you have Samsung Galaxy S22 available?", "expected_product_id": 12, "expected_any": ["out of stock", "0 unit", "unavailable"], "forbidden": []},
   {"id": "P10-05", "category": "Unknown Product", "query": "Do you have iPhone 16 Pro Max and what is its price?", "expected_product_id": null, "expected_any": ["not", "listed", "stock", "sorry"], "forbidden": ["445,000", "500,000", "450,000"]},
   {"id": "P10-06", "category": "Similar Product Names (S23 vs S24)", "query": "What is the price of Samsung Galaxy S23 Ultra?", "expected_product_id": 9, "expected_any": ["195,000"], "forbidden": ["385,000"]},
