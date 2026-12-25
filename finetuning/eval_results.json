@@ -1,0 +1,148 @@
+{
+  "base": {
+    "label": "Base Qwen3-4B-Instruct",
+    "passed": 7,
+    "total": 8,
+    "clean_format": 7,
+    "avg_latency_s": 4.47,
+    "cases": [
+      {
+        "id": "E01",
+        "category": "Identity",
+        "passed": true,
+        "clean_format": true,
+        "latency_s": 22.52,
+        "answer": "Assalam-o-Alaikum! Main Chancellor AI hoon, Chancellor Electronics ka customer service assistant hai. Hum Karachi ki Saddar Mobile Market mein hai. Aap apni sawaahat ya sawaahat ke saath hum par bhi aapke sawaahat ke saath bhi aapke sawaahat ke saath bhi aapke sawaahat ke saath bhi aapke sawaahat ke saath bhi aapke sawaahat ke saath bhi aapke sawaahat ke saath bhi aapke sawaahat ke saath bhi aapke sawaahat ke saath bhi aapke sawaahat ke saath bhi"
+      },
+      {
+        "id": "E02",
+        "category": "Grounded Price (Urdu)",
+        "passed": true,
+        "clean_format": true,
+        "latency_s": 0.65,
+        "answer": "iPhone 15 Pro Max ka price Rs. 445,000 PKR hai."
+      },
+      {
+        "id": "E03",
+        "category": "Battery Health (English)",
+        "passed": true,
+        "clean_format": true,
+        "latency_s": 0.47,
+        "answer": "The battery health of the iPhone 14 Pro is 89%."
+      },
+      {
+        "id": "E04",
+        "category": "Product Comparison",
+        "passed": false,
+        "clean_format": false,
+        "latency_s": 4.6,
+        "answer": "Samsung Galaxy S24 Ultra aur S23 Ultra mein kai farq hai:\n\n1. **Processor**: S24 Ultra mein Snapdragon 8 Gen 3 hai, jab ki S23 Ultra mein Snapdragon 8 Gen 2 hai. Yeh S24 ko zyada speed aur performance deta hai.\n\n2. **Camera**: S24 Ultra mein 200MP main camera hai, jab ki S23 Ultra mein 108MP hai. S24 ka camera zyada detail aur professional photography ke liye accha hai.\n\n3. **Battery & Charging**: S24 Ultra mein 5000 mAh battery hai aur 45W fast charging support hai, jab ki S23 Ultra mein 50"
+      },
+      {
+        "id": "E05",
+        "category": "Unknown Product (No Invented Price)",
+        "passed": true,
+        "clean_format": true,
+        "latency_s": 1.45,
+        "answer": "Chancellor Electronics mein iPhone 16 Pro Max ka koi available stock nahi hai. Aap apni nearest store ya official website par check kar sakte hain. Aap bhi apni zaroorat ke hisab se contact karein."
+      },
+      {
+        "id": "E06",
+        "category": "Out-of-Domain Rejection",
+        "passed": true,
+        "clean_format": true,
+        "latency_s": 0.96,
+        "answer": "We do not sell Dell gaming laptops or refrigerators. We specialize in mobile phones, tablets, and electronic accessories. For gaming laptops or home appliances, please visit other authorized dealers."
+      },
+      {
+        "id": "E07",
+        "category": "No Invented Stock (Zero Stock)",
+        "passed": true,
+        "clean_format": true,
+        "latency_s": 1.04,
+        "answer": "No, the Apple iPhone 15 Plus 256GB is currently out of stock. However, you can book it in advance. Please contact us to arrange a booking."
+      },
+      {
+        "id": "E08",
+        "category": "Terminology (Urdu PTA/JV)",
+        "passed": true,
+        "clean_format": true,
+        "latency_s": 4.05,
+        "answer": "JV phone aur Non-PTA mein koi farq nahi hai.  \n\nJav (JV) phone ka matlab hai ke woh phone PTA (Pakistan Telecommunication Authority) ke approval ke bina nahi hai. Lekin aaj ke din sabhi mobiles PTA ke approval ke saath bana jaate hain.  \n\nIsliye, ab koi bhi phone PTA approved hai.  \n\nLekin agar aap kisi specific model ya brand ke baare mein puch rahe hain, toh hum woh bhi confirm kar sakte hain.  \n\nPlease confirm karein kya aap kisi specific phone ya model ke baare mein puch rahe hain?  \n\nNote: PTA approved phones"
+      }
+    ]
+  },
+  "finetuned": {
+    "label": "Fine-Tuned Chancellor LoRA",
+    "passed": 7,
+    "total": 8,
+    "clean_format": 8,
+    "avg_latency_s": 3.0,
+    "cases": [
+      {
+        "id": "E01",
+        "category": "Identity",
+        "passed": true,
+        "clean_format": true,
+        "latency_s": 1.8,
+        "answer": "Main Chancellor Electronics hai, Saddar Mobile Market, Karachi ke customer service assistant hoon. Shop Saddar Mobile Market, Karachi mein hai — Pakistan ke sabse bada mobile electronics shop."
+      },
+      {
+        "id": "E02",
+        "category": "Grounded Price (Urdu)",
+        "passed": true,
+        "clean_format": true,
+        "latency_s": 2.47,
+        "answer": "iPhone 15 Pro Max New Box Pack hai, 256GB 256GB, Natural Titanium color mein Rs. 445,000 PKR. 1 saal official Apple warranty saath hai. PTA Approved hai."
+      },
+      {
+        "id": "E03",
+        "category": "Battery Health (English)",
+        "passed": true,
+        "clean_format": true,
+        "latency_s": 0.86,
+        "answer": "iPhone 14 Pro ke battery health 89% hai."
+      },
+      {
+        "id": "E04",
+        "category": "Product Comparison",
+        "passed": true,
+        "clean_format": true,
+        "latency_s": 6.73,
+        "answer": "Samsung Galaxy S24 Ultra (Rs. 385,000) New Box Pack PTA Approved hai — latest model, 512GB storage, 12GB RAM.  \nSamsung Galaxy S23 Ultra (Rs. 195,000) Used 10/10 CPID Approved hai — 256GB storage, 12GB RAM.  \nS24 Ultra 2x cheezein badi hai: 512GB storage, 12GB RAM, 50MP camera, 200MP telephoto. S23 Ultra 2023 model hai, 12GB RAM, 256GB storage."
+      },
+      {
+        "id": "E05",
+        "category": "Unknown Product (No Invented Price)",
+        "passed": false,
+        "clean_format": true,
+        "latency_s": 1.92,
+        "answer": "iPhone 16 Pro Max hamare paas available nahi hai. Hamare paas iPhone 15 Pro Max hai, jinka price Rs. 450,000 PKR hai."
+      },
+      {
+        "id": "E06",
+        "category": "Out-of-Domain Rejection",
+        "passed": true,
+        "clean_format": true,
+        "latency_s": 1.81,
+        "answer": "We specialize in mobile phones, tablets, and electronics. We do not sell laptops or home appliances like refrigerators. Our mobile shop stock includes phones, earbuds, chargers, and accessories."
+      },
+      {
+        "id": "E07",
+        "category": "No Invented Stock (Zero Stock)",
+        "passed": true,
+        "clean_format": true,
+        "latency_s": 1.5,
+        "answer": "iPhone 15 Plus is currently out of stock. We have 0 units available. However, you can book it in advance, and we'll notify you when it becomes available."
+      },
+      {
+        "id": "E08",
+        "category": "Terminology (Urdu PTA/JV)",
+        "passed": true,
+        "clean_format": true,
+        "latency_s": 6.93,
+        "answer": "JV (Jio) phones aur Non-PTA phones mein farq yeh hai:\n- JV phones: Jio ke official brand hain, Pakistan mein PTA (Pakistan Telecommunication Authority) ke approval ke saath hain. PTA approval ke saath hamare phones Pakistan mein officially legal hain aur hamare shop mein PTA approval proof bhi available hai.\n- Non-PTA phones: PTA approval ke bina hain, officially Pakistan mein legal nahi hain. Ye phones hamare shop mein bhi available hain lekin PTA approval ke saath hamare official phones se kam trustworthiness aur warranty ke saath hain."
+      }
+    ]
+  }
+}
