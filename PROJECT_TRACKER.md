@@ -1,7 +1,7 @@
 # Chancellor AI — Phase 10–16 Issue Tracker & Roadmap
 
 **Last Updated:** 25 December 2026  
-**Completed:** Phases 1–10  
+**Completed:** Phases 1–11  
 
 ---
 
@@ -11,12 +11,14 @@
 - [x] Implement SQLite-to-ChromaDB synchronization (`rag/sync_rag.py`)
 - [x] Evaluate 32 queries (specs, comparisons, prices, stock, PTA, battery, accessories, unknown, OOD, Urdu, English, privacy/injection) — **32/32 PASS**
 
-## Phase 11 — Model Deployment
-- [ ] Create unified inference service (export GGUF + `ollama create chancellor-qwen3:4b` or dedicated HF/Unsloth loader)
-- [ ] Implement `GET /health`
-- [ ] Implement `GET /model/status`
-- [ ] Implement `GET /model/info`
-- [ ] Configure timeout, model loading error handling, and `.env` settings
+## Phase 11 — Model Deployment, Inference Service & Runtime Reliability (COMPLETED)
+- [x] Unified inference service lifecycle (`models/llm_service.py`, `models/lora_worker.py`) with thread lock, PID tracking, timeouts, graceful shutdown/restart, crash recovery, and Ollama `qwen3:4b` fallback
+- [x] Standalone GPU VRAM telemetry & OOM pre-flight guard (`models/gpu_monitor.py`)
+- [x] Implement `GET /health` (`healthy` / `degraded` / `unavailable`, zero model loading)
+- [x] Implement `GET /model/status` (sanitized status, GPU VRAM, fallback & metrics)
+- [x] Implement `GET /model/info` (verified architecture, LoRA adapter & fallback metadata)
+- [x] Upgrade Windows launchers (`run_backend.bat`, `run_services.bat`, `stop_services.bat`)
+- [x] Automated Phase 11 suite (`tests/test_phase11.py`): **18/18 PASS** | Phase 10 regression: **32/32 PASS**
 
 ## Phase 12 — Backend & Database Completion
 - [ ] Complete Product CRUD (`POST`, `PUT`, `DELETE`)

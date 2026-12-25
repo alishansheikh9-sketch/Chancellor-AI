@@ -1,0 +1,96 @@
+{
+  "passed": 18,
+  "total": 18,
+  "results": [
+    {
+      "name": "GET /health (healthy, no model load)",
+      "ok": true,
+      "detail": "status=healthy db=23 chroma=23"
+    },
+    {
+      "name": "GET /health (degraded when ChromaDB fails)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "GET /health (unavailable 503 when both fail)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "GET /model/status (valid & no secrets leaked)",
+      "ok": true,
+      "detail": "active_model=qwen3:4b gpu_free_mb=7267"
+    },
+    {
+      "name": "GET /model/info (verified metadata)",
+      "ok": true,
+      "detail": "model=chancellor-qwen3-4b-lora lora_r=16"
+    },
+    {
+      "name": "GET / (legacy frontend compatibility)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "GPU telemetry via nvidia-smi",
+      "ok": true,
+      "detail": "NVIDIA GeForce RTX 5060 free=7267/8151 MB"
+    },
+    {
+      "name": "GPU pre-flight detects insufficient VRAM",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Invalid empty worker response triggers fallback",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Worker CUDA OOM (507) triggers graceful fallback",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Worker timeout handled & falls back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Insufficient VRAM skips worker spawn & falls back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Both models unavailable raises clean error",
+      "ok": true,
+      "detail": "Both fine-tuned model and Ollama fallback are unavailable."
+    },
+    {
+      "name": "Real LoRA worker starts cleanly",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Already-running worker reused (no duplicate PID)",
+      "ok": true,
+      "detail": "pid=14912"
+    },
+    {
+      "name": "3 concurrent POST /chat requests (single worker PID)",
+      "ok": true,
+      "detail": "pid=14912"
+    },
+    {
+      "name": "Graceful worker restart succeeds",
+      "ok": true,
+      "detail": "old_pid=14912 new_pid=3048"
+    },
+    {
+      "name": "Graceful worker shutdown releases port",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

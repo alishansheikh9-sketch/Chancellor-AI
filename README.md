@@ -1,7 +1,7 @@
 # CHANCELLOR ELECTRONICS — AI Business Assistant (Chancellor AI)
 **Project Roadmap & Progress Report**  
 **Status Date:** 25 December 2026  
-**Current Phase:** Phase 10 Completed (RAG + Fine-Tuned Qwen3-4B + Live SQLite Grounding) | Ready for Phase 11 (Model Deployment)
+**Current Phase:** Phase 11 Completed (Model Deployment & Runtime Reliability) | Ready for Phase 12 (Backend & Database Completion)
 
 ---
 
@@ -61,6 +61,21 @@ The assistant answers customer and staff queries regarding product availability,
   - Covered New and Used iPhones (82%–100% Battery), PTA/JV/Non-PTA statuses, Samsung Galaxy series, Google Pixel, Earbuds, Smartwatches, and Fast Chargers.
   - Included items with `stock: 0` (iPhone 15 Plus, Galaxy S22) to test out-of-stock signaling.
 - **Vector Database Ingestion**: Rebuilt ChromaDB collection (`./chroma_db`) with rich multi-line representations and structured numeric metadata.
+
+### Phase 11 — Model Deployment, Inference Service & Runtime Reliability (COMPLETED)
+- **Observability Endpoints (`backend/routes/system.py`)**:
+  - `GET /health` — Lightweight check of SQLite & ChromaDB (`healthy` / `degraded` / `unavailable`); never loads LLM weights.
+  - `GET /model/status` — Active backend/model, LoRA worker readiness, Ollama status, GPU VRAM telemetry, fallback state, and inference metrics (no secrets/private paths).
+  - `GET /model/info` — Verified model architecture (`Qwen3ForCausalLM`), LoRA adapter config (`r=16`, `alpha=16`), 4-bit NF4 quantization, and fallback model info.
+- **Hardened Worker Lifecycle (`models/llm_service.py`, `models/lora_worker.py`)**:
+  - Thread-locked single-worker startup, PID reuse (`models/.lora_worker.pid`), `POST /shutdown`, graceful restart, payload validation, startup/inference timeouts, crash recovery, and safe Ollama fallback.
+- **GPU Monitoring (`models/gpu_monitor.py`)**: Standalone `nvidia-smi` telemetry + VRAM pre-flight guard + HTTP 507 CUDA OOM handling (never kills unrelated GPU processes).
+- **Windows Startup / Shutdown Order**:
+  1. `run_services.bat` — verifies/starts Ollama (`:11434`), pre-warms LoRA worker (`:11435`), waits for readiness, and launches FastAPI (`:8000`).
+  2. `run_frontend.bat` — launches React/Vite (`:5173`).
+  3. `stop_services.bat` — gracefully stops LoRA worker (`:11435`) and FastAPI (`:8000`), leaving Ollama untouched.
+- **Troubleshooting**: If `/model/status` shows `fallback_active: true`, check free VRAM (`gpu.free_mb`) against `MIN_FREE_VRAM_MB` (default `3500`), verify `.venv-finetuning` exists, or inspect `metrics.last_error`.
+- **Verification**: `tests/test_phase11.py` **18/18 PASS** | `rag/test_phase10.py` regression **32/32 PASS**.
 
 ### Phase 10 — RAG & Fine-Tuned Model Integration (COMPLETED)
 - **Unified Model Service (`models/llm_service.py`, `models/lora_worker.py`)**: Serves the Phase 9 fine-tuned `chancellor-qwen3-4b-lora` adapter (`4.03 GB` VRAM on RTX 5060) with automatic fallback to Ollama `qwen3:4b`.
