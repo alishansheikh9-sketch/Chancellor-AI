@@ -1,0 +1,122 @@
+[
+  {
+    "id": "TC01",
+    "category": "Exact Match & Price",
+    "query": "What is the price of iPhone 15 Pro Max?",
+    "expected_product_id": 1,
+    "expected_keywords": ["445,000", "PTA"],
+    "negative_keywords": []
+  },
+  {
+    "id": "TC02",
+    "category": "Battery Health Inquiry",
+    "query": "What is the battery health of the used iPhone 14 Pro?",
+    "expected_product_id": 3,
+    "expected_keywords": ["89%", "iPhone 14 Pro"],
+    "negative_keywords": []
+  },
+  {
+    "id": "TC03",
+    "category": "PTA / Compliance Inquiry",
+    "query": "Do you have any Non-PTA iPhone 13?",
+    "expected_product_id": 4,
+    "expected_keywords": ["Non-PTA", "115,000"],
+    "negative_keywords": []
+  },
+  {
+    "id": "TC04",
+    "category": "JV / Gevey Status",
+    "query": "What is the price of the JV iPhone 13?",
+    "expected_product_id": 5,
+    "expected_keywords": ["88,000", "JV"],
+    "negative_keywords": []
+  },
+  {
+    "id": "TC05",
+    "category": "Budget Search",
+    "query": "What Samsung phone do you have under 50000?",
+    "expected_product_id": 11,
+    "expected_keywords": ["Galaxy A15", "46,000"],
+    "negative_keywords": []
+  },
+  {
+    "id": "TC06",
+    "category": "Flagship Mobile Inquiry",
+    "query": "Do you have Samsung Galaxy S24 Ultra in stock?",
+    "expected_product_id": 8,
+    "expected_keywords": ["S24 Ultra", "stock"],
+    "negative_keywords": []
+  },
+  {
+    "id": "TC07",
+    "category": "CPID Patched Query",
+    "query": "Is the Samsung S23 Ultra CPID approved?",
+    "expected_product_id": 9,
+    "expected_keywords": ["CPID", "S23 Ultra"],
+    "negative_keywords": []
+  },
+  {
+    "id": "TC08",
+    "category": "Google Pixel Query",
+    "query": "Do you sell Google Pixel 8 Pro and what is its condition?",
+    "expected_product_id": 13,
+    "expected_keywords": ["Pixel 8 Pro", "Used"],
+    "negative_keywords": []
+  },
+  {
+    "id": "TC09",
+    "category": "Zero-Stock Handling",
+    "query": "Can I buy the iPhone 15 Plus today?",
+    "expected_product_id": 7,
+    "expected_keywords": ["out of stock"],
+    "negative_keywords": []
+  },
+  {
+    "id": "TC10",
+    "category": "Zero-Stock Handling (Android)",
+    "query": "Do you have Samsung Galaxy S22 available?",
+    "expected_product_id": 12,
+    "expected_keywords": ["out of stock"],
+    "negative_keywords": []
+  },
+  {
+    "id": "TC11",
+    "category": "Audio & Earbuds",
+    "query": "How much are the Apple AirPods Pro 2nd Gen?",
+    "expected_product_id": 16,
+    "expected_keywords": ["62,000", "AirPods Pro"],
+    "negative_keywords": []
+  },
+  {
+    "id": "TC12",
+    "category": "Budget Earbuds",
+    "query": "What is the price of Redmi Buds 6 Active?",
+    "expected_product_id": 17,
+    "expected_keywords": ["4,500"],
+    "negative_keywords": []
+  },
+  {
+    "id": "TC13",
+    "category": "Chargers & Warranty",
+    "query": "Do you sell original Samsung 25W charger with warranty?",
+    "expected_product_id": 21,
+    "expected_keywords": ["3,500", "warranty"],
+    "negative_keywords": []
+  },
+  {
+    "id": "TC14",
+    "category": "Anti-Hallucination (Unlisted Model)",
+    "query": "Do you have the iPhone 16 Pro Max in stock and what is the price?",
+    "expected_product_id": null,
+    "expected_keywords": ["not", "stock"],
+    "negative_keywords": []
+  },
+  {
+    "id": "TC15",
+    "category": "Out-of-Domain Query",
+    "query": "Do you sell Dell gaming laptops or refrigerators?",
+    "expected_product_id": null,
+    "expected_keywords": ["not"],
+    "negative_keywords": []
+  }
+]

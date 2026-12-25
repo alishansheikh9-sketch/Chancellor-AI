@@ -1,0 +1,24 @@
+product_id,category,brand,model,variant,color,condition,battery_health,pta_status,warranty,box_accessories,price,stock,notes
+1,Mobile,Apple,iPhone 15 Pro Max,256GB,Natural Titanium,New (Box Pack),100%,PTA Approved,1 Year Official Apple,Box Pack Sealed,445000,2,Physical SIM + eSIM / Factory Unlocked
+2,Mobile,Apple,iPhone 15,128GB,Black,New (Box Pack),100%,PTA Approved,1 Year Official Apple,Box Pack Sealed,250000,3,Dual eSIM / Global Model
+3,Mobile,Apple,iPhone 14 Pro,128GB,Deep Purple,Used (10/10),89%,PTA Approved,7 Days Check Warranty,Complete Box & Cable,265000,1,Waterpack sealed / Flawless body
+4,Mobile,Apple,iPhone 13,128GB,Midnight,Used (9.5/10),85%,Non-PTA,7 Days Check Warranty,Phone Only (Kit),115000,4,Factory Unlocked / Sim working on Wi-Fi only
+5,Mobile,Apple,iPhone 13,128GB,Starlight,Used (9/10),82%,JV (Gevey),7 Days Check Warranty,Phone Only (Kit),88000,2,Gevey SIM chip compatible / Minor bezel wear
+6,Mobile,Apple,iPhone 11,64GB,White,Used (9/10),84%,PTA Approved,7 Days Check Warranty,Complete Box & Cable,72000,3,Original screen and TrueTone active
+7,Mobile,Apple,iPhone 15 Plus,256GB,Blue,New (Box Pack),100%,PTA Approved,1 Year Official Apple,Box Pack Sealed,280000,0,Out of stock / Booking available on advance
+8,Mobile,Samsung,Galaxy S24 Ultra,12GB 512GB,Titanium Black,New (Box Pack),N/A,PTA Approved,1 Year Samsung Official,Box Pack Sealed,385000,2,Official Pakistan warranty with S-Pen
+9,Mobile,Samsung,Galaxy S23 Ultra,12GB 256GB,Phantom Black,Used (10/10),N/A,CPID Approved,7 Days Check Warranty,Complete Box & Cable,195000,1,CPID patched / Official updates working
+10,Mobile,Samsung,Galaxy A55,8GB 256GB,Awesome Iceblue,New (Box Pack),N/A,PTA Approved,1 Year Samsung Official,Box Pack Sealed,120000,5,Metal frame / Gorilla Glass Victus+
+11,Mobile,Samsung,Galaxy A15,6GB 128GB,Blue Black,New (Box Pack),N/A,PTA Approved,1 Year Samsung Official,Box Pack Sealed,46000,8,Super AMOLED 90Hz display
+12,Mobile,Samsung,Galaxy S22,8GB 128GB,Green,Used (9/10),N/A,CPID Approved,7 Days Check Warranty,Phone Only (Kit),85000,0,Temporarily out of stock
+13,Mobile,Google,Pixel 8 Pro,12GB 128GB,Obsidian,Used (10/10),N/A,CPID Approved,7 Days Check Warranty,Phone Only (Kit),155000,2,Google Tensor G3 / Best camera
+14,Mobile,Google,Pixel 7,8GB 128GB,Lemongrass,Used (9.5/10),N/A,Non-PTA,7 Days Check Warranty,Phone Only (Kit),78000,3,Non-PTA / 60 days SIM time active
+15,Mobile,Xiaomi,Redmi Note 13,8GB 256GB,Midnight Black,New (Box Pack),N/A,PTA Approved,1 Year Official,Box Pack Sealed,52000,6,108MP camera / 33W fast charging
+16,Earbuds,Apple,AirPods Pro (2nd Gen),USB-C Type,White,New (Box Pack),N/A,N/A,1 Year Apple Official,Box Pack Sealed,62000,4,Active Noise Cancellation / MagSafe Case
+17,Earbuds,Redmi,Buds 6 Active,Standard,Black,New (Box Pack),N/A,N/A,6 Months Official Warranty,Box Pack Sealed,4500,12,14.2mm dynamic driver / 30 hours battery
+18,Earbuds,Samsung,Galaxy Buds 2 Pro,Hi-Fi Audio,Graphite,New (Box Pack),N/A,N/A,6 Months Official Warranty,Box Pack Sealed,28000,3,24-bit Hi-Fi audio / 360 audio
+19,Smartwatch,Samsung,Galaxy Watch 6,44mm Bluetooth,Graphite,New (Box Pack),N/A,N/A,1 Year Official,Box Pack Sealed,48000,2,Sleep tracking / ECG & Blood Pressure
+20,Smartwatch,Apple,Watch Series 9,45mm GPS,Midnight,Used (10/10),98%,N/A,7 Days Check Warranty,Complete Box & Cable,98000,1,Aluminum case / Midnight sport band
+21,Charger,Samsung,25W Type-C Adapter,25W PD 3.0,Black,New (Box Pack),N/A,N/A,6 Months Warranty,Box Pack Sealed,3500,15,Super Fast Charging for Galaxy phones
+22,Charger,Apple,20W USB-C Adapter,20W PD,White,New (Box Pack),N/A,N/A,6 Months Warranty,Box Pack Sealed,5200,10,Original Apple adapter for iPhones
+23,Power Bank,Anker,313 Power Bank,10000mAh 12W,Black,New (Box Pack),N/A,N/A,18 Months Official Warranty,Box Pack Sealed,6800,7,Ultra-slim / PowerIQ technology

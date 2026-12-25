@@ -1,0 +1,8 @@
+# Phase 6 Agent Requirements
+langgraph>=0.2.0
+langchain-core>=0.3.0
+langchain-ollama>=0.2.0
+
+# Already installed (Phases 1-5):
+# fastapi, uvicorn, sqlalchemy, pydantic
+# sentence-transformers, chromadb, ollama

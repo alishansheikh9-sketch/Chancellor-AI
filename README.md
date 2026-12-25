@@ -1,0 +1,256 @@
+# CHANCELLOR ELECTRONICS — AI Business Assistant (Chancellor AI)
+**Project Roadmap & Progress Report**  
+**Status Date:** 28 November 2026  
+**Current Phase:** Phases 1–7 Completed | Ready for Phase 8 (Integration & Final Demo)
+
+---
+
+## 1. Project Overview
+**Chancellor AI** is an AI-powered business assistant designed specifically for **Chancellor Electronics**, a retail and wholesale mobile and electronics shop located in **Saddar Mobile Market, Karachi, Pakistan**.
+
+The assistant answers customer and staff queries regarding product availability, specifications, condition, PTA status, and live pricing using shop-grounded data. Later phases will expand into inventory management, sales tracking, dealer ledgers, and staff workflows via FastAPI, LangGraph agents, and a React frontend.
+
+### Academic Project Scope
+- Pretrained local LLM (Qwen3-4B via Ollama).
+- Retrieval-Augmented Generation (RAG) using ChromaDB and Sentence Transformers.
+- Shop-specific fine-tuning (LoRA/QLoRA with Unsloth).
+- Structured business database (SQL Server / PostgreSQL / SQLite) with FastAPI backend.
+- Agentic AI workflow orchestration with LangGraph.
+- Shop management web interface with React.
+
+---
+
+## 2. Technology Stack
+
+| Layer | Component / Tool | Version / Details | Status |
+| :--- | :--- | :--- | :--- |
+| **IDE / Editor** | Visual Studio Code | Latest with Python extension | Active |
+| **Language** | Python | 3.11.9 (64-bit) | Active |
+| **Local LLM Runner** | Ollama | `ollama.exe` (v0.40+) | Active |
+| **Base LLM** | Qwen3-4B | Ollama tag: `qwen3:4b` | Active |
+| **Embedding Model** | Sentence Transformers | `all-MiniLM-L6-v2` (384-dim) | Active |
+| **Vector Database** | ChromaDB | Persistent Client (`./chroma_db`) with Cosine distance | Active |
+| **Console UI** | Rich & ANSI Escape Sequences | UTF-8, ANSI bold formatting (`\033[1m`) | Active |
+| **Evaluation Engine** | Automated Benchmark Harness | `rag/evaluate_rag.py` | Active |
+| **Planned Backend** | FastAPI | Async Python REST API | Phase 5 |
+| **Planned Business DB** | Microsoft SQL Server | Relational DB for inventory, sales, IMEI | Phase 5 |
+| **Planned Agents** | LangGraph | Tool-use and multi-agent orchestration | Phase 6 |
+| **Planned Frontend** | React | Web UI for shop staff and management | Phase 7 |
+| **Planned Fine-Tuning** | Unsloth (LoRA / QLoRA) | Shop tone, local jargon, task behavior | Phase 4 |
+
+---
+
+## 3. Work Completed to Date
+
+### Initial Setup & Proof of Concept
+- Installed Python 3.11.9, VS Code, and Ollama.
+- Pulled and verified the `qwen3:4b` model locally.
+- Created the project folder structure and initial sample dataset.
+
+### Phase 1 — RAG Reliability & Prototype Hardening (COMPLETED)
+- **True Semantic Search**: Replaced brittle substring checking with genuine vector retrieval via `all-MiniLM-L6-v2`.
+- **Cosine Metric in ChromaDB**: Configured `hnsw:space: cosine` for standardized distance evaluation.
+- **Structured Metadata Indexing**: Embedded product attributes (`brand`, `model`, `category`, `variant`, `price`, `stock`).
+- **Clean Terminal UI**: ANSI bold formatting (`\033[1m...\033[0m`) with zero raw asterisks (`**`) and zero bracketed tags.
+- **Windows UTF-8 & Offline Resiliency**: Fixed `cp1252` encoding errors and added `HF_HUB_OFFLINE=1` configuration.
+
+### Phase 2 — Business Data Expansion (COMPLETED)
+- **Expanded Real-World Schema**: Added 14 comprehensive fields reflecting the authentic Karachi Saddar Mobile Market:
+  - `product_id`, `category`, `brand`, `model`, `variant`, `color`, `condition`, `battery_health`, `pta_status`, `warranty`, `box_accessories`, `price`, `stock`, `notes`.
+- **Comprehensive 23-Product Inventory (`dataset/products.csv`)**:
+  - Covered New and Used iPhones (82%–100% Battery), PTA/JV/Non-PTA statuses, Samsung Galaxy series, Google Pixel, Earbuds, Smartwatches, and Fast Chargers.
+  - Included items with `stock: 0` (iPhone 15 Plus, Galaxy S22) to test out-of-stock signaling.
+- **Vector Database Ingestion**: Rebuilt ChromaDB collection (`./chroma_db`) with rich multi-line representations and structured numeric metadata.
+
+### Phase 7 — React Frontend Application (COMPLETED)
+- **Vite + React SPA (`frontend/`)**: Modern dashboard built with semantic accessibility and real-time backend integration.
+- **AI Customer Assistant**: Real-time chat connecting to `POST /chat` with quick-prompt chips for instant queries.
+- **Live Inventory Explorer**: Dynamic table connecting to `GET /inventory` with multi-factor filtering (Brand, Category, In-Stock, and search query).
+- **Staff Portal & Restricted IMEI**: Authenticated IMEI status lookup (`POST /imei/check`) with API Key security barrier and real-time stock adjustment (`PUT /inventory/stock`).
+- **Production Build**: Verified with `npm run build` (0 errors).
+
+### Phase 6 — LangGraph Agentic Workflow (COMPLETED)
+- **6 Real-Time Tools (`agents/tools.py`)**:
+  - `search_inventory` — query SQLite DB by brand / category / price range / stock
+  - `get_product` — full product details by ID
+  - `check_stock` — real-time stock count
+  - `rag_search` — semantic ChromaDB search for natural language queries
+  - `list_out_of_stock` — all currently unavailable items
+  - `get_all_brands` — brands stocked at Chancellor Electronics
+- **LangGraph StateGraph (`agents/graph.py`)**:
+  - AgentState → agent_node (Qwen3-4B decides) → tool_node (executes tools) → loops back → END
+  - Conditional routing: tool call or final answer
+- **Agentic CLI (`agents/run_agent.py`)**: Interactive terminal with real-time tool calls.
+- **All tool tests passed**: DB search, product detail, stock check, OOS list verified.
+- **Run**: `python agents/run_agent.py` (requires Ollama running)
+
+### Phase 5 — FastAPI + SQL Backend (COMPLETED)
+- **SQLAlchemy ORM Models (`backend/models.py`)**: Tables for `products`, `stock_log`, `sales`, `imei_registry`.
+- **FastAPI Application (`backend/main.py`)**: Full REST API with CORS for React frontend.
+- **Routes**:
+  - `POST /chat` — customer query answered by Chancellor AI (RAG + Qwen3-4B)
+  - `GET /inventory` — list all products (filterable by brand, category, in_stock)
+  - `GET /inventory/{id}` — single product detail
+  - `PUT /inventory/stock` — update stock count (staff use)
+  - `POST /inventory/sale` — record a sale transaction with auto stock deduction
+  - `POST /imei/check` — IMEI lookup (staff only, requires `X-API-Key` header)
+- **SQLite Database (`chancellor.db`)**: Seeded with all 23 products from `products.csv`. Swap `DATABASE_URL` env var for SQL Server in production.
+- **DB Tests**: 23/23 products seeded, 21 in-stock, 2 out-of-stock, all filters verified.
+- **Run**: `uvicorn backend.main:app --reload --port 8000`
+- **Docs**: `http://localhost:8000/docs` (Swagger UI)
+
+### Phase 4 — Fine-Tuning Data & Training Pipeline (COMPLETED)
+- **60-Example Instruction Dataset (`finetuning/dataset.jsonl`)**:
+  - ChatML format, covering bilingual Urdu/English queries, PTA/JV/CPID explanations, out-of-stock handling, hallucination refusal, out-of-domain rejection, budget-based recommendations, and product comparisons.
+- **Unsloth QLoRA Training Script (`finetuning/train.py`)**:
+  - Base: `Qwen/Qwen2.5-3B-Instruct` | LoRA r=16, alpha=32 | 4-bit quantization | 3 epochs.
+  - Target modules: `q_proj`, `k_proj`, `v_proj`, `o_proj`, `gate_proj`, `up_proj`, `down_proj`.
+  - Output: `finetuning/chancellor_lora/` LoRA adapter weights.
+- **RAG Boundary Maintained**: Prices, stock, and IMEI data are never baked into model weights. Fine-tuning trains *how the model talks*, not *what it knows*.
+
+### Phase 3 — RAG Evaluation & Optimization (COMPLETED)
+- **Constructed 15-Case Benchmark Matrix (`rag/eval_dataset.json`)**:
+  - Direct price queries, battery health inquiries, PTA/JV/CPID status, budget filtering, zero-stock scenarios, anti-hallucination tests, and out-of-domain queries.
+- **Automated Evaluation Engine (`rag/evaluate_rag.py`)**:
+  - Built an automated testing and reporting engine with quantitative recall, accuracy, and latency tracking.
+- **Optimal Parameter Calibration**:
+  - Calibrated `RELEVANCE_THRESHOLD = 0.60` (valid queries fall at $0.27 \le \text{dist} \le 0.52$, while off-domain queries fall at $\text{dist} \ge 0.64$).
+  - Set context window $K=4$ for comprehensive multi-product comparisons.
+- **TC06 Fix — S24 Ultra vs S23 Ultra Disambiguation**:
+  - Root cause: "S24" and "S23" produced nearly identical embeddings. Fixed by adding explicit `Brand:` and `Model:` lines in `build_rag.py` document format and rebuilding ChromaDB.
+- **Output Formatting Fix — Zero Tag Leakage**:
+  - `format_for_terminal()` now applied inside `ask_chancellor_ai()`. All callers receive clean ANSI output with no `[bold]`, `**`, or `<think>` leakage regardless of code path.
+- **Final Verified Benchmark Results ([`rag/evaluation_report.md`](file:///c:/Users/alishan/Desktop/Chancellor%20AI/rag/evaluation_report.md))**:
+  - **Retrieval Recall@4**: **100.0%** (13/13 targeted items retrieved).
+  - **Retrieval Top-1 Hit Rate**: **92.3%** (12/13 target items at Rank 1).
+  - **Factual Generation Accuracy**: **100.0%** (15/15).
+  - **Overall Benchmark Accuracy**: **100.0%** (15/15 passed) ✅
+  - **Mean Inference Latency**: ~13.47 seconds.
+
+---
+
+## 4. Current Project Structure
+
+```text
+Chancellor-AI/
+├── README.md                 # Master project handover, documentation & progress report
+├── main.py                   # Initial entrypoint banner
+├── chat_rag.py               # Interactive RAG CLI assistant (Phase 1, 2, 3 calibrated)
+├── read_products.py          # Formatted CSV inventory inspector
+├── test_ai.py                # Ollama Qwen3 connectivity test
+│
+├── dataset/
+│   └── products.csv          # 23-product realistic Saddar mobile shop inventory
+│
+├── rag/
+│   ├── build_rag.py          # Embeds CSV records into ChromaDB with cosine metric & rich metadata
+│   ├── search_rag.py         # Vector similarity search test module with distance inspection
+│   ├── test_chat_rag.py      # Quick 6-scenario evaluation test suite
+│   ├── eval_dataset.json     # Ground-truth 15-case benchmark dataset
+│   ├── evaluate_rag.py       # Automated benchmark evaluation engine
+│   └── evaluation_report.md  # Generated Phase 3 performance & accuracy report
+│
+├── chroma_db/                # Persistent ChromaDB vector database storage (23 embedded items)
+│
+├── backend/                  # Future FastAPI backend directory
+├── frontend/                 # Future React application directory
+├── database/                 # Future SQL database schemas, migrations & queries
+├── agents/                   # Future LangGraph agent workflows
+├── models/                   # Local models / prompt templates
+├── finetuning/               # Phase 4 — LoRA/QLoRA dataset & Unsloth training scripts
+│   ├── dataset.jsonl         # 60-example bilingual ChatML fine-tuning dataset
+│   ├── train.py              # Unsloth QLoRA training pipeline (Qwen2.5-3B base)
+│   └── requirements_finetuning.txt  # GPU training dependencies
+```
+
+---
+
+## 5. Current Inventory Dataset (`dataset/products.csv`)
+
+| ID | Brand & Model | Variant & Color | Condition & Battery | PTA Status | Warranty | Price (PKR) | Stock |
+| :---: | :--- | :--- | :--- | :--- | :--- | :---: | :---: |
+| 1 | Apple iPhone 15 Pro Max | 256GB - Natural Titanium | New (Box Pack) / 100% | PTA Approved | 1 Year Apple Official | Rs. 445,000 | 2 |
+| 2 | Apple iPhone 15 | 128GB - Black | New (Box Pack) / 100% | PTA Approved | 1 Year Apple Official | Rs. 250,000 | 3 |
+| 3 | Apple iPhone 14 Pro | 128GB - Deep Purple | Used (10/10) / 89% | PTA Approved | 7 Days Check | Rs. 265,000 | 1 |
+| 4 | Apple iPhone 13 | 128GB - Midnight | Used (9.5/10) / 85% | Non-PTA | 7 Days Check | Rs. 115,000 | 4 |
+| 5 | Apple iPhone 13 | 128GB - Starlight | Used (9/10) / 82% | JV (Gevey) | 7 Days Check | Rs. 88,000 | 2 |
+| 6 | Apple iPhone 11 | 64GB - White | Used (9/10) / 84% | PTA Approved | 7 Days Check | Rs. 72,000 | 3 |
+| 7 | Apple iPhone 15 Plus | 256GB - Blue | New (Box Pack) / 100% | PTA Approved | 1 Year Apple Official | Rs. 280,000 | 0 |
+| 8 | Samsung Galaxy S24 Ultra | 12GB 512GB - Titanium Black | New (Box Pack) | PTA Approved | 1 Year Samsung Official | Rs. 385,000 | 2 |
+| 9 | Samsung Galaxy S23 Ultra | 12GB 256GB - Phantom Black | Used (10/10) | CPID Approved | 7 Days Check | Rs. 195,000 | 1 |
+| 10 | Samsung Galaxy A55 | 8GB 256GB - Awesome Iceblue | New (Box Pack) | PTA Approved | 1 Year Samsung Official | Rs. 120,000 | 5 |
+| 11 | Samsung Galaxy A15 | 6GB 128GB - Blue Black | New (Box Pack) | PTA Approved | 1 Year Samsung Official | Rs. 46,000 | 8 |
+| 12 | Samsung Galaxy S22 | 8GB 128GB - Green | Used (9/10) | CPID Approved | 7 Days Check | Rs. 85,000 | 0 |
+| 13 | Google Pixel 8 Pro | 12GB 128GB - Obsidian | Used (10/10) | CPID Approved | 7 Days Check | Rs. 155,000 | 2 |
+| 14 | Google Pixel 7 | 8GB 128GB - Lemongrass | Used (9.5/10) | Non-PTA | 7 Days Check | Rs. 78,000 | 3 |
+| 15 | Xiaomi Redmi Note 13 | 8GB 256GB - Midnight Black | New (Box Pack) | PTA Approved | 1 Year Official | Rs. 52,000 | 6 |
+| 16 | Apple AirPods Pro (2nd Gen) | USB-C Type - White | New (Box Pack) | N/A | 1 Year Apple Official | Rs. 62,000 | 4 |
+| 17 | Redmi Buds 6 Active | Standard - Black | New (Box Pack) | N/A | 6 Months Official | Rs. 4,500 | 12 |
+| 18 | Samsung Galaxy Buds 2 Pro | Hi-Fi Audio - Graphite | New (Box Pack) | N/A | 6 Months Official | Rs. 28,000 | 3 |
+| 19 | Samsung Galaxy Watch 6 | 44mm Bluetooth - Graphite | New (Box Pack) | N/A | 1 Year Official | Rs. 48,000 | 2 |
+| 20 | Apple Watch Series 9 | 45mm GPS - Midnight | Used (10/10) / 98% | N/A | 7 Days Check | Rs. 98,000 | 1 |
+| 21 | Samsung 25W Type-C Adapter | 25W PD 3.0 - Black | New (Box Pack) | N/A | 6 Months Warranty | Rs. 3,500 | 15 |
+| 22 | Apple 20W USB-C Adapter | 20W PD - White | New (Box Pack) | N/A | 6 Months Warranty | Rs. 5,200 | 10 |
+| 23 | Anker 313 Power Bank | 10000mAh 12W - Black | New (Box Pack) | N/A | 18 Months Official | Rs. 6,800 | 7 |
+
+---
+
+## 6. How to Run
+
+### Run Benchmark Evaluation (Phase 3 Engine)
+```powershell
+python rag/evaluate_rag.py
+```
+
+### Run Interactive RAG Assistant (Phase 1-3)
+```powershell
+python chat_rag.py
+```
+
+### Run LangGraph Multi-Tool Agent (Phase 6)
+```powershell
+python agents/run_agent.py
+```
+
+### Run FastAPI REST Backend (Phase 5)
+```powershell
+uvicorn backend.main:app --reload --port 8000
+```
+- Swagger UI Documentation: `http://localhost:8000/docs`
+
+### Run React Frontend Dashboard (Phase 7)
+```powershell
+cd frontend
+npm run dev
+```
+- Web Application: `http://localhost:5173`
+
+---
+
+## 7. Sprint Roadmap & Progress Tracking
+
+| Sprint | Phase | Goal / Target | Status |
+| :---: | :---: | :--- | :---: |
+| **Sprint 1** | **Phase 1** | **RAG reliability, cosine threshold, anti-hallucination, clean CLI** | **COMPLETED** |
+| **Sprint 2** | **Phase 2** | **Expand product dataset with Saddar market fields (Battery %, PTA/JV, Condition)** | **COMPLETED** |
+| **Sprint 3** | **Phase 3** | **RAG evaluation framework, test matrices, retrieval parameter tuning** | **COMPLETED** |
+| **Sprint 4** | **Phase 4** | **Fine-tuning data curation, shop style adaptation, LoRA/QLoRA experiment** | **COMPLETED** |
+| **Sprint 5** | **Phase 5** | **SQL Server schema (products, stock, sales, IMEI), FastAPI REST backend** | **COMPLETED** |
+| **Sprint 6** | **Phase 6** | **LangGraph Agentic workflow (tool calling for stock, prices, ledger)** | **COMPLETED** |
+| **Sprint 7** | **Phase 7** | **React frontend (chat interface, staff inventory dashboard)** | **COMPLETED** |
+| **Sprint 8** | **Phase 8** | **System integration, security/IMEI privacy, final academic report & demo** | **READY TO START** |
+
+---
+
+## 8. Exact Starting Point for Next Session (Phase 8)
+
+### Target: Phase 8 — System Integration, Final Verification & Demo Package
+1. **End-to-End System Smoke Test**:
+   - Verify simultaneous operation of Ollama (`qwen3:4b`), FastAPI Backend (`backend.main:app`), and React Frontend (`vite dev`).
+2. **IMEI Data Isolation Audit**:
+   - Formal check confirming zero leakage of IMEI data into vector embeddings or customer-facing LLM chat.
+3. **Project Presentation & Final Academic Report**:
+   - Deliverable summary covering all 8 phases of Chancellor AI.
+
+---
+*End of Progress Report — Updated 28 November 2026*

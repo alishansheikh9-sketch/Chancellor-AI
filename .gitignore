@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.log
+
+# Local Runtime / Caches
+.pytest_cache/
+.mypy_cache/
+tmp/
+*.tmp
+
+# Optional large fine-tuned weights (keep dataset/scripts tracked)
+finetuning/chancellor_lora/
+finetuning/chancellor_model/
