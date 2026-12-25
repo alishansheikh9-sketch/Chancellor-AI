@@ -1,7 +1,7 @@
 # CHANCELLOR ELECTRONICS — AI Business Assistant (Chancellor AI)
 **Project Roadmap & Progress Report**  
 **Status Date:** 25 December 2026  
-**Current Phase:** Phase 9 Completed (Qwen3-4B QLoRA Fine-Tuning & Evaluation) | Ready for Phase 10 (RAG + Fine-Tuned Model Integration)
+**Current Phase:** Phase 10 Completed (RAG + Fine-Tuned Qwen3-4B + Live SQLite Grounding) | Ready for Phase 11 (Model Deployment)
 
 ---
 
@@ -61,6 +61,13 @@ The assistant answers customer and staff queries regarding product availability,
   - Covered New and Used iPhones (82%–100% Battery), PTA/JV/Non-PTA statuses, Samsung Galaxy series, Google Pixel, Earbuds, Smartwatches, and Fast Chargers.
   - Included items with `stock: 0` (iPhone 15 Plus, Galaxy S22) to test out-of-stock signaling.
 - **Vector Database Ingestion**: Rebuilt ChromaDB collection (`./chroma_db`) with rich multi-line representations and structured numeric metadata.
+
+### Phase 10 — RAG & Fine-Tuned Model Integration (COMPLETED)
+- **Unified Model Service (`models/llm_service.py`, `models/lora_worker.py`)**: Serves the Phase 9 fine-tuned `chancellor-qwen3-4b-lora` adapter (`4.03 GB` VRAM on RTX 5060) with automatic fallback to Ollama `qwen3:4b`.
+- **Live SQLite Grounding (`chat_rag.py`)**: Hybrid ChromaDB retrieval (`all-MiniLM-L6-v2` + Urdu-script normalization + budget/brand/model reranking) followed by live SQLite `Product` lookup so prices and stock are never read from stale embeddings.
+- **SQLite-to-ChromaDB Sync (`rag/sync_rag.py`)**: Supports incremental upsert/delete (`python rag/sync_rag.py`) and full rebuild (`python rag/sync_rag.py --rebuild`).
+- **Privacy & Prompt-Injection Guardrails**: Server-side blocking of IMEI, customer info, and prompt-injection requests in public chat; plain-text JSON output on `POST /chat` (zero ANSI codes).
+- **32-Query Verification (`rag/test_phase10.py`, `rag/phase10_evaluation_report.md`)**: **32/32 (100%)** benchmark pass rate, live DB override pass, incremental sync pass, `POST /chat` + Ollama fallback pass.
 
 ### Phase 7 — React Frontend Application (COMPLETED)
 - **Vite + React SPA (`frontend/`)**: Modern dashboard built with semantic accessibility and real-time backend integration.

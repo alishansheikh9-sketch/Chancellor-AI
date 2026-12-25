@@ -1,15 +1,15 @@
 # Chancellor AI — Phase 10–16 Issue Tracker & Roadmap
 
 **Last Updated:** 25 December 2026  
-**Completed:** Phases 1–9  
+**Completed:** Phases 1–10  
 
 ---
 
-## Phase 10 — RAG & Fine-Tuned Model Integration
-- [ ] Integrate fine-tuned Chancellor Qwen3-4B model with `chat_rag.py`
-- [ ] Ensure live prices & stock come from SQLite (`chancellor.db`) rather than stale embeddings
-- [ ] Implement SQLite-to-ChromaDB synchronization when inventory changes
-- [ ] Evaluate 30+ queries (specs, comparisons, prices, stock, PTA, battery, accessories, unknown, OOD, Urdu, English) and fallback handling
+## Phase 10 — RAG & Fine-Tuned Model Integration (COMPLETED)
+- [x] Integrate fine-tuned Chancellor Qwen3-4B model with `chat_rag.py` (`models/llm_service.py` + `models/lora_worker.py`)
+- [x] Ensure live prices & stock come from SQLite (`chancellor.db`) rather than stale embeddings
+- [x] Implement SQLite-to-ChromaDB synchronization (`rag/sync_rag.py`)
+- [x] Evaluate 32 queries (specs, comparisons, prices, stock, PTA, battery, accessories, unknown, OOD, Urdu, English, privacy/injection) — **32/32 PASS**
 
 ## Phase 11 — Model Deployment
 - [ ] Create unified inference service (export GGUF + `ollama create chancellor-qwen3:4b` or dedicated HF/Unsloth loader)

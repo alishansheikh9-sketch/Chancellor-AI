@@ -82,7 +82,40 @@ def format_for_terminal(text: str, use_ansi: bool = True) -> str:
     return text.strip()
 
 
+URDU_SCRIPT_MAP = {
+    "آئی فون": "iPhone",
+    "ایپل": "Apple",
+    "سام سنگ": "Samsung",
+    "گلیکسی": "Galaxy",
+    "گوگل": "Google",
+    "پکسل": "Pixel",
+    "شیاومی": "Xiaomi",
+    "ریڈمی": "Redmi",
+    "پرو میکس": "Pro Max",
+    "پرو": "Pro",
+    "الٹرا": "Ultra",
+    "پلس": "Plus",
+    "قیمت": "price",
+    "اسٹاک": "stock",
+    "بیٹری": "battery health",
+    "وارنٹی": "warranty",
+    "ایئرپوڈز": "AirPods",
+    "چارجر": "charger",
+}
+
+
+def _normalize_query_for_retrieval(query: str) -> str:
+    """Translate common Urdu-script mobile terms into English tokens for MiniLM retrieval."""
+    q = query
+    for ur, en in URDU_SCRIPT_MAP.items():
+        if ur in q:
+            q = q.replace(ur, f" {en} ")
+    return re.sub(r"\s+", " ", q).strip()
+
+
 def _detect_brand_filter(query_low: str) -> Optional[str]:
+    if "redmi note" in query_low:
+        return "Xiaomi"
     for b in KNOWN_BRANDS:
         if re.search(rf"\b{b}\b", query_low):
             return b.capitalize()
@@ -153,7 +186,8 @@ def search_relevant_products(
     if not q_clean:
         return []
 
-    q_low = q_clean.lower()
+    q_retrieval = _normalize_query_for_retrieval(q_clean)
+    q_low = q_retrieval.lower()
     db = SessionLocal()
     try:
         all_db_products = db.query(Product).all()
@@ -171,13 +205,11 @@ def search_relevant_products(
         brand_filter = _detect_brand_filter(q_low)
         budget_max = _extract_budget_max(q_low)
 
-        query_emb = embedder.encode([q_clean]).tolist()
-        where_clause = {"brand": brand_filter} if brand_filter else None
-
+        query_emb = embedder.encode([q_retrieval]).tolist()
+        # Query full collection and apply brand as a rerank preference rather than hard exclusion
         results = collection.query(
             query_embeddings=query_emb,
-            n_results=min(max(n_results * 2, 8), total_items),
-            where=where_clause,
+            n_results=min(max(n_results * 3, 12), total_items),
         )
 
         candidates = []
