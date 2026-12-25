@@ -1,7 +1,7 @@
 # Chancellor AI — Phase 10–16 Issue Tracker & Roadmap
 
 **Last Updated:** 25 December 2026  
-**Completed:** Phases 1–12  
+**Completed:** Phases 1–13  
 
 ---
 
@@ -32,12 +32,14 @@
 - [x] Protect `POST/PUT/DELETE /inventory`, `PUT /inventory/stock`, `POST /inventory/sale`, `/imei/*`, `/sales/*`, `/exchanges/*`, `/admin/*`
 - [x] Isolated-DB test suite (`tests/test_phase12.py`): **17/17 PASS** | Phase 11: **18/18 PASS** | Phase 10: **31/32 PASS** (P10-03 false-positive substring noted & tightened)
 
-## Phase 13 — Frontend Completion & Integration
-- [ ] Replace hardcoded `API_BASE` with `import.meta.env.VITE_API_BASE_URL`
-- [ ] Remove hardcoded `chancellor-staff-key-2026` from `frontend/src/App.jsx`
-- [ ] Add Staff Login & role-based UI permissions
-- [ ] Add functional **Record Sale** form (product, IMEI, price, customer, payment method)
-- [ ] Add Sales history view
+## Phase 13 — Frontend Completion & Integration (COMPLETED)
+- [x] Replace hardcoded `API_BASE` with `import.meta.env.VITE_API_BASE_URL` (`frontend/.env.example`, `frontend/src/api/client.js`)
+- [x] Remove hardcoded `chancellor-staff-key-2026` from `frontend/src/App.jsx`
+- [x] Add Staff Login (`POST /auth/login`), profile bar (`GET /auth/me`), Change Password, and role-based UI permissions (`ADMIN`, `MANAGER`, `STAFF`, `VIEWER`)
+- [x] Add functional **Record Sale** form (`POST /inventory/sale` with `idempotency_key` reuse on retry, IMEI linkage, atomic receipt)
+- [x] Add Sales History view (`GET /sales/history`, `GET /sales/{id}`), Stock Adjustment (`PUT /inventory/stock`), IMEI Management, Exchanges & Returns, Read-Only Dealers, and ADMIN-only Staff Management
+- [x] Modularize Apple Glass UI (`ChatPanel`, `InventoryPanel`, `StaffPortal`, `StaffAuthBar`, `SaleAndStockSection`, `ImeiExchangeDealerSection`, `ConfirmDialog`) + mobile responsiveness (`390x844`)
+- [x] Frontend unit tests (`frontend/tests/client.test.mjs`): **9/9 PASS** | `npm run build` + `npm run lint` PASS | Live E2E Browser QA (isolated DB): **PASS** (0 console errors)
 
 ## Phase 14 — Complete System Testing & Evaluation (Gate Before Phase 15)
 - [ ] Comprehensive end-to-end testing (LLM, RAG, Backend, Frontend, Deployment)

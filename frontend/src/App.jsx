@@ -77,7 +77,12 @@ export function App() {
     setInventoryError('');
     try {
       const data = await api.listInventory(filters);
-      setProducts(Array.isArray(data) ? data : []);
+      const items = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.products)
+          ? data.products
+          : [];
+      setProducts(items);
     } catch (err) {
       setInventoryError(err.message || 'Failed to load inventory.');
     } finally {
@@ -114,9 +119,13 @@ export function App() {
   const healthBadgeText = (() => {
     if (!backendStatus) return 'Checking System...';
     if (backendStatus.status === 'unavailable') return 'Backend Offline';
+    const productCount =
+      backendStatus.database?.products_count ??
+      backendStatus.products_count ??
+      products.length;
     const base =
       backendStatus.status === 'healthy' || backendStatus.status === 'ok'
-        ? `DB Online (${backendStatus.products_count ?? products.length} Items)`
+        ? `DB Online (${productCount} Items)`
         : `System ${backendStatus.status}`;
     if (modelStatus?.active_model) {
       return `${base} · ${modelStatus.active_model}`;

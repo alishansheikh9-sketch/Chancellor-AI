@@ -132,8 +132,16 @@ export const api = {
   chat: (question) => apiRequest('/chat', { method: 'POST', body: { question } }),
 
   // Auth
-  login: (username, password) =>
-    apiRequest('/auth/login', { method: 'POST', body: { username, password } }),
+  login: async (username, password) => {
+    const data = await apiRequest('/auth/login', {
+      method: 'POST',
+      body: { username, password },
+    });
+    if (data?.access_token) {
+      setStoredToken(data.access_token);
+    }
+    return data;
+  },
   me: () => apiRequest('/auth/me', { auth: true }),
   changePassword: (current_password, new_password) =>
     apiRequest('/auth/change-password', {

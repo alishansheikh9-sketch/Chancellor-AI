@@ -1,7 +1,7 @@
 # CHANCELLOR ELECTRONICS — AI Business Assistant (Chancellor AI)
 **Project Roadmap & Progress Report**  
 **Status Date:** 25 December 2026  
-**Current Phase:** Phase 12 Completed (Backend, Database, Auth/RBAC & Security) | Ready for Phase 13 (Frontend Integration)
+**Current Phase:** Phase 13 Completed (Frontend Completion & Backend Integration) | Ready for Phase 14 (Complete System Testing)
 
 ---
 
@@ -61,6 +61,16 @@ The assistant answers customer and staff queries regarding product availability,
   - Covered New and Used iPhones (82%–100% Battery), PTA/JV/Non-PTA statuses, Samsung Galaxy series, Google Pixel, Earbuds, Smartwatches, and Fast Chargers.
   - Included items with `stock: 0` (iPhone 15 Plus, Galaxy S22) to test out-of-stock signaling.
 - **Vector Database Ingestion**: Rebuilt ChromaDB collection (`./chroma_db`) with rich multi-line representations and structured numeric metadata.
+
+### Phase 13 — Frontend Completion & Backend Integration (COMPLETED)
+- **Centralized API Client (`frontend/src/api/client.js`, `frontend/.env.example`)**: Reads `VITE_API_BASE_URL`, attaches `Authorization: Bearer <token>` from `sessionStorage`, normalizes `401`/`403`/`404`/`422`/`429`/`500` and network errors, and clears expired sessions automatically. Removed hardcoded `API_BASE` and static `chancellor-staff-key-2026`.
+- **Modular Apple Glass Interface**:
+  - `ChatPanel.jsx`: RAG-grounded AI Customer Assistant (`POST /chat`) with Clear Chat, quick prompts, and Roman Urdu/English support.
+  - `InventoryPanel.jsx`: Live inventory (`GET /inventory`), brand/category/stock filtering, detail modal (`GET /inventory/{id}`), and `ADMIN`/`MANAGER` Product CRUD with native `<dialog>` confirmation.
+  - `StaffAuthBar.jsx` & `StaffPortal.jsx`: JWT login, password visibility toggle, Change Password modal, and role-based subtabs (`ADMIN`, `MANAGER`, `STAFF`, `VIEWER`).
+  - `SaleAndStockSection.jsx`: Atomic **Record Sale** (`POST /inventory/sale` with `idempotency_key` reuse on retry), **Stock Adjustment** (`PUT /inventory/stock`), and **Sales History**.
+  - `ImeiExchangeDealerSection.jsx`: **IMEI Management** (respecting backend masking), **Exchanges & Returns**, **Dealers (Read-Only)**, and `ADMIN`-only **Staff Management**.
+- **Verification**: `npm run lint` (0 errors), `npm run build` PASS, `node --test frontend/tests/client.test.mjs` **9/9 PASS**, and live Chromium E2E QA (Desktop `1280x800` & Mobile `390x844`) **PASS** with 0 console errors. See [`docs/phase13_report.md`](docs/phase13_report.md).
 
 ### Phase 12 — Backend, Database, Auth/RBAC & Security (COMPLETED)
 - **Previous-Phase Regression Audit (`docs/previous_phase_regression_report.md`)**: End-to-end verified `run_services.bat` → live `POST /chat` → `stop_services.bat` (0 orphan listeners, 0 stale PID files), RTX 5060 `sm_120` CUDA env, SQLite integrity, and Vite build.
