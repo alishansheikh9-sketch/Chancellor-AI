@@ -25,6 +25,8 @@ unsloth_compiled_cache/
 models/.lora_worker.pid
 *.pid
 backups/
+chancellor.db
+chroma_db/
 *.db-journal
 *.db-wal
 *.db-shm
