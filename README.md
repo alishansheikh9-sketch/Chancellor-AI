@@ -1,7 +1,7 @@
 # CHANCELLOR ELECTRONICS — AI Business Assistant (Chancellor AI)
 **Project Roadmap & Progress Report**  
-**Status Date:** 28 November 2026  
-**Current Phase:** Phases 1–7 Completed | Ready for Phase 8 (Integration & Final Demo)
+**Status Date:** 25 December 2026  
+**Current Phase:** Phase 8 Completed (Audit & Stabilization) | Ready for Phase 9 (Model Fine-Tuning)
 
 ---
 
@@ -32,11 +32,11 @@ The assistant answers customer and staff queries regarding product availability,
 | **Vector Database** | ChromaDB | Persistent Client (`./chroma_db`) with Cosine distance | Active |
 | **Console UI** | Rich & ANSI Escape Sequences | UTF-8, ANSI bold formatting (`\033[1m`) | Active |
 | **Evaluation Engine** | Automated Benchmark Harness | `rag/evaluate_rag.py` | Active |
-| **Planned Backend** | FastAPI | Async Python REST API | Phase 5 |
-| **Planned Business DB** | Microsoft SQL Server | Relational DB for inventory, sales, IMEI | Phase 5 |
-| **Planned Agents** | LangGraph | Tool-use and multi-agent orchestration | Phase 6 |
-| **Planned Frontend** | React | Web UI for shop staff and management | Phase 7 |
-| **Planned Fine-Tuning** | Unsloth (LoRA / QLoRA) | Shop tone, local jargon, task behavior | Phase 4 |
+| **Backend API** | FastAPI + Uvicorn | REST API (`backend/main.py`) | Active |
+| **Business Database** | SQLite + SQLAlchemy | `chancellor.db` (23 products seeded; SQL Server-ready via `DATABASE_URL`) | Active |
+| **Agentic AI** | LangGraph + LangChain | 6 tools + StateGraph (`agents/graph.py`) | Built (Phase 15 integration) |
+| **Frontend UI** | React 19 + Vite 8 | Apple Glass SPA (`frontend/src/App.jsx`) | Active |
+| **Fine-Tuning** | Unsloth (LoRA / QLoRA) | Dataset & script ready (`finetuning/`) | Pending GPU Run (Phase 9) |
 
 ---
 
@@ -152,14 +152,41 @@ Chancellor-AI/
 │
 ├── chroma_db/                # Persistent ChromaDB vector database storage (23 embedded items)
 │
-├── backend/                  # Future FastAPI backend directory
-├── frontend/                 # Future React application directory
-├── database/                 # Future SQL database schemas, migrations & queries
-├── agents/                   # Future LangGraph agent workflows
-├── models/                   # Local models / prompt templates
-├── finetuning/               # Phase 4 — LoRA/QLoRA dataset & Unsloth training scripts
-│   ├── dataset.jsonl         # 60-example bilingual ChatML fine-tuning dataset
-│   ├── train.py              # Unsloth QLoRA training pipeline (Qwen2.5-3B base)
+├── .env.example              # Environment configuration template
+├── .gitignore                # Git ignore rules
+├── requirements.txt          # Core Python runtime dependencies
+├── chancellor.db             # SQLite business database (23 products seeded)
+├── run_backend.bat           # FastAPI Windows launcher
+├── run_frontend.bat          # React/Vite Windows launcher
+│
+├── backend/                  # FastAPI REST backend (Phase 5)
+│   ├── main.py               # FastAPI app entry point & CORS
+│   ├── database.py           # SQLAlchemy engine & session dependency
+│   ├── models.py             # Product, StockLog, Sale, IMEIRegistry ORM models
+│   ├── schemas.py            # Pydantic request/response schemas
+│   ├── seed_db.py            # Initial CSV-to-SQLite seeder
+│   ├── requirements_backend.txt
+│   └── routes/               # API routers (chat.py, inventory.py, imei.py)
+│
+├── frontend/                 # React + Vite Apple Glass SPA (Phase 7)
+│   ├── package.json
+│   ├── vite.config.js        # Dev server + /api proxy
+│   ├── index.html
+│   └── src/
+│       ├── App.jsx           # AI Customer Assistant, Live Inventory, Staff Portal
+│       └── index.css         # Apple Glassmorphism UI styling
+│
+├── agents/                   # LangGraph Agentic AI (Phase 6; Phase 15 integration)
+│   ├── graph.py              # StateGraph (agent -> tools -> agent -> END)
+│   ├── tools.py              # 6 database & RAG tools
+│   ├── run_agent.py          # Interactive agent CLI
+│   └── requirements_agents.txt
+│
+├── database/                 # Reserved for SQL migrations / backup scripts
+├── models/                   # Reserved for local model / Modelfile configs
+├── finetuning/               # Fine-tuning dataset & Unsloth QLoRA script (Phase 9)
+│   ├── dataset.jsonl         # 60-example bilingual ChatML dataset
+│   ├── train.py              # Unsloth QLoRA training pipeline (needs alignment to Qwen3-4B)
 │   └── requirements_finetuning.txt  # GPU training dependencies
 ```
 
