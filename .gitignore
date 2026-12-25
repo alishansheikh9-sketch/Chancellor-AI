@@ -24,6 +24,10 @@ frontend/.vite/
 unsloth_compiled_cache/
 models/.lora_worker.pid
 *.pid
+backups/
+*.db-journal
+*.db-wal
+*.db-shm
 tmp/
 *.tmp
 

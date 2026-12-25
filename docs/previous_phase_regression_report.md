@@ -1,0 +1,16 @@
+# Previous Phase Regression & Verification Report (Phases 8–11)
+
+**Date:** 25 December 2026  
+**Scope:** Re-verification of Phases 8, 9, 10, and 11 prior to Phase 12 Backend, Database & Security Completion.
+
+| Phase | Original Issue or Verification Gap | Investigation | Fix | Test Result |
+| :---: | :--- | :--- | :--- | :---: |
+| **8** | `chancellor.db` and `chroma_db/` show modified (`M`) in `git status` after runtime checks | Both were committed into the root backup commit (`cee304d`) before runtime ignore rules existed; opening SQLite or ChromaDB updates binary metadata/WAL headers. In addition, `chroma_db/` contains 3 older orphaned segment UUID directories (`0d578af9...`, `a19e006d...`, `ed49ecd8...`) from pre-Phase-10 rebuilds alongside the active `afe9ff4c...` segment. | Preserved all existing DB/embedding data (nothing deleted or reset). Added `backups/`, `*.db-journal`, `*.db-wal`, `*.db-shm` to `.gitignore`. Documented restoration & tracking note for `chancellor.db` / `chroma_db/`. Verified SQLite `PRAGMA integrity_check = ok` (23 products), ChromaDB (23 docs), and React `vite build` (`811ms`). | **PASS** |
+| **9** | Ensure RTX 5060 `sm_120` CUDA env & adapter reload remain intact without retraining | Checked `.venv-finetuning` directly: `torch 2.11.0+cu128`, `CUDA: True`, capability `(12, 0)`, device `NVIDIA GeForce RTX 5060`. Adapter `finetuning/chancellor_lora/` loaded and served live inference inside Phase 11 startup test (`load_time_s: 6.71`, `vram_allocated_gb: 3.69`). | No retraining or package replacement needed. | **PASS** |
+| **10** | Re-verify 32-question eval, live SQLite grounding, ChromaDB sync, privacy guards, and Ollama fallback | All 32 questions, live SQLite override (`Redmi Buds 6 Active` → `4,999`/`0`), incremental sync (add/delete ID `999`), `POST /chat` empty-400/IMEI guards, and Ollama fallback were re-run at end of Phase 11 and will be re-run in Phase 12 Part C. | No regressions found; Phase 12 keeps SQLite as single source of truth and wires CRUD mutations directly to `rag/sync_rag.py`. | **PASS** |
+| **11** | Full `run_services.bat` → live `/chat` → `stop_services.bat` workflow had not been executed end-to-end | Executed `run_services.bat` (verified Ollama `:11434` `200`, LoRA worker `:11435` `200` `chancellor-qwen3-4b-lora` `pid=17304` `3.69 GB` VRAM, FastAPI `:8000` `/health` `200` `healthy`, `/model/status` → `chancellor-qwen3-4b-lora`, and real `POST /chat` returning `Rs. 445,000 PKR`). Executed `stop_services.bat` and confirmed `0` listeners on ports `8000`/`11435` and `Stale PID file exists: False`. | Windows `.bat` ASCII/CRLF line endings already fixed in commit `c5a7613`. End-to-end startup & shutdown verified cleanly. *(Manual double-click test in interactive desktop terminal remains optional for user demo day.)* | **PASS** |
+
+## Summary Notes
+- **Confirmed bugs resolved:** Windows `.bat` encoding/CRLF (`c5a7613`).
+- **Environment/tracking notes:** `chancellor.db` and `chroma_db/` remain tracked from the initial backup commit (`cee304d`) to avoid destructive history rewrites; live backups go into gitignored `backups/`.
+- **Database backup created before Phase 12 schema changes:** `backups/chancellor_backup_20261225_180425.db` (`PRAGMA integrity_check = ok`, 23 products).
