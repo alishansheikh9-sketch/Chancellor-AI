@@ -1,29 +1,29 @@
 """
 models/llm_service.py
-Unified Model Interface for Chancellor AI (Phase 10).
+Hardened Unified Model & Lifecycle Service for Chancellor AI (Phase 11).
 
-Supports:
-  1. Fine-tuned Qwen3-4B LoRA (`finetuning/chancellor_lora/`) via `.venv-finetuning` worker
-  2. Ollama fallback (`qwen3:4b`) when fine-tuned model/GPU is unavailable or disabled
-
-Configuration via environment variables:
-  MODEL_BACKEND      : "auto" (default) | "finetuned" | "ollama"
-  LORA_WORKER_URL    : "http://127.0.0.1:11435"
-  OLLAMA_MODEL       : "qwen3:4b"
-  LLM_TIMEOUT_SEC    : "60"
+Responsibilities:
+  - Controlled LoRA worker startup/shutdown/restart with threading lock (no duplicates)
+  - PID file awareness (avoids spawning orphan workers across backend restarts)
+  - Startup & inference timeouts with strict response validation
+  - Crash detection & bounded recovery attempts
+  - GPU memory pre-flight check via models/gpu_monitor.py
+  - Safe fallback to Ollama (qwen3:4b) without leaking secrets or internal paths
 """
 
+import datetime
 import json
 import logging
 import os
 import subprocess
-import sys
+import threading
 import time
 import urllib.error
 import urllib.request
 from typing import Dict, List, Optional
 
 import ollama
+from models.gpu_monitor import get_gpu_telemetry, has_sufficient_vram
 
 logger = logging.getLogger("chancellor.llm")
 if not logger.handlers:
@@ -36,6 +36,22 @@ ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 VENV_PYTHON = os.path.join(ROOT_DIR, ".venv-finetuning", "Scripts", "python.exe")
 WORKER_SCRIPT = os.path.join(ROOT_DIR, "models", "lora_worker.py")
 ADAPTER_DIR = os.path.join(ROOT_DIR, "finetuning", "chancellor_lora")
+ADAPTER_CONFIG = os.path.join(ADAPTER_DIR, "adapter_config.json")
+PID_FILE = os.path.join(ROOT_DIR, "models", ".lora_worker.pid")
+
+
+def _utc_now() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+
+def _pid_is_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
 
 
 class LLMService:
@@ -44,9 +60,28 @@ class LLMService:
         self.worker_url = os.getenv("LORA_WORKER_URL", "http://127.0.0.1:11435").rstrip("/")
         self.ollama_model = os.getenv("OLLAMA_MODEL", "qwen3:4b")
         self.timeout_sec = int(os.getenv("LLM_TIMEOUT_SEC", "60"))
-        self.last_error: Optional[str] = None
-        self.active_backend: str = "uninitialized"
+        self.startup_timeout_sec = int(os.getenv("LORA_STARTUP_TIMEOUT_SEC", "45"))
+        self.min_free_vram_mb = int(os.getenv("MIN_FREE_VRAM_MB", "3500"))
+        self.max_recovery_attempts = int(os.getenv("MAX_RECOVERY_ATTEMPTS", "1"))
+        self.allow_fallback = os.getenv("ALLOW_FALLBACK", "1") == "1"
+
+        self._start_lock = threading.Lock()
         self._worker_proc: Optional[subprocess.Popen] = None
+
+        self.active_backend: str = "uninitialized"
+        self.fallback_active: bool = False
+        self.last_successful_inference: Optional[str] = None
+        self.last_inference_latency_s: Optional[float] = None
+        self.last_error: Optional[str] = None
+        self.last_error_at: Optional[str] = None
+        self.recovery_attempts: int = 0
+        self.total_requests: int = 0
+        self.total_errors: int = 0
+
+    def _record_error(self, message: str):
+        self.last_error = message
+        self.last_error_at = _utc_now()
+        self.total_errors += 1
 
     def _http_json(self, url: str, payload: Optional[dict] = None, timeout: int = 5) -> dict:
         if payload is None:
@@ -59,91 +94,202 @@ class LLMService:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
 
-    def is_finetuned_worker_ready(self) -> bool:
+    def get_worker_health(self, timeout: int = 2) -> Optional[dict]:
         try:
-            res = self._http_json(f"{self.worker_url}/health", timeout=2)
-            return res.get("status") == "ok"
+            data = self._http_json(f"{self.worker_url}/health", timeout=timeout)
+            return data if isinstance(data, dict) else None
+        except Exception:
+            return None
+
+    def is_finetuned_worker_ready(self) -> bool:
+        health = self.get_worker_health(timeout=2)
+        return bool(health and health.get("status") == "ok")
+
+    def _existing_pid_alive(self) -> Optional[int]:
+        if not os.path.exists(PID_FILE):
+            return None
+        try:
+            pid = int(open(PID_FILE, "r", encoding="utf-8").read().strip())
+            if _pid_is_alive(pid):
+                return pid
+        except Exception:
+            pass
+        return None
+
+    def is_ollama_ready(self) -> bool:
+        try:
+            ollama.list()
+            return True
         except Exception:
             return False
 
-    def ensure_finetuned_worker(self, startup_timeout: int = 40) -> bool:
+    def ensure_finetuned_worker(self, startup_timeout: Optional[int] = None) -> bool:
+        """
+        Thread-safe worker startup. Prevents duplicate processes even under concurrent calls.
+        Reuses an already-running healthy worker across backend restarts.
+        """
         if self.is_finetuned_worker_ready():
             return True
 
-        if not os.path.exists(VENV_PYTHON):
-            self.last_error = f"Fine-tuning venv not found at {VENV_PYTHON}"
-            return False
-        if not os.path.exists(ADAPTER_DIR):
-            self.last_error = f"LoRA adapter not found at {ADAPTER_DIR}"
-            return False
-        if not os.path.exists(WORKER_SCRIPT):
-            self.last_error = f"LoRA worker script not found at {WORKER_SCRIPT}"
-            return False
-
-        # Start worker process if not already starting
-        if self._worker_proc is None or self._worker_proc.poll() is not None:
-            logger.info("Starting fine-tuned LoRA inference worker (.venv-finetuning)...")
-            env = os.environ.copy()
-            env.setdefault("HF_HUB_OFFLINE", "1")
-            env.setdefault("TRANSFORMERS_OFFLINE", "1")
-            creation_flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-            self._worker_proc = subprocess.Popen(
-                [VENV_PYTHON, WORKER_SCRIPT],
-                cwd=ROOT_DIR,
-                env=env,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                creationflags=creation_flags,
-            )
-
-        deadline = time.time() + startup_timeout
-        while time.time() < deadline:
+        with self._start_lock:
+            # Re-check inside lock to prevent duplicate launches
             if self.is_finetuned_worker_ready():
-                logger.info("Fine-tuned LoRA worker is online.")
                 return True
-            if self._worker_proc.poll() is not None:
-                self.last_error = f"LoRA worker exited early with code {self._worker_proc.returncode}"
-                return False
-            time.sleep(1.0)
 
-        self.last_error = f"LoRA worker startup timed out after {startup_timeout}s"
-        return False
+            if not os.path.exists(VENV_PYTHON):
+                self._record_error("Fine-tuning Python environment is unavailable.")
+                return False
+            if not os.path.exists(ADAPTER_DIR):
+                self._record_error("Fine-tuned LoRA adapter is missing.")
+                return False
+            if not os.path.exists(WORKER_SCRIPT):
+                self._record_error("LoRA worker script is missing.")
+                return False
+
+            existing_pid = self._existing_pid_alive()
+            if existing_pid is None and (self._worker_proc is None or self._worker_proc.poll() is not None):
+                # Pre-flight GPU VRAM check (never kills unrelated GPU processes)
+                vram_ok, gpu = has_sufficient_vram(self.min_free_vram_mb)
+                if not vram_ok:
+                    free_mb = gpu.get("free_mb") if gpu else None
+                    self._record_error(
+                        f"Insufficient free GPU VRAM for LoRA worker (free={free_mb} MB, required={self.min_free_vram_mb} MB)."
+                    )
+                    logger.warning(self.last_error)
+                    return False
+
+                logger.info("Starting fine-tuned LoRA inference worker...")
+                env = os.environ.copy()
+                env.setdefault("HF_HUB_OFFLINE", "1")
+                env.setdefault("TRANSFORMERS_OFFLINE", "1")
+                creation_flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                self._worker_proc = subprocess.Popen(
+                    [VENV_PYTHON, WORKER_SCRIPT],
+                    cwd=ROOT_DIR,
+                    env=env,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    creationflags=creation_flags,
+                )
+            elif existing_pid is not None:
+                logger.info(f"Reusing existing LoRA worker process (PID {existing_pid}); waiting for readiness...")
+
+            deadline = time.time() + (startup_timeout or self.startup_timeout_sec)
+            while time.time() < deadline:
+                if self.is_finetuned_worker_ready():
+                    logger.info("Fine-tuned LoRA worker is ready.")
+                    return True
+                if self._worker_proc is not None and self._worker_proc.poll() is not None:
+                    self._record_error(f"LoRA worker exited early (code {self._worker_proc.returncode}).")
+                    return False
+                time.sleep(1.0)
+
+            self._record_error("LoRA worker startup timed out.")
+            return False
+
+    def stop_worker(self, timeout: int = 10) -> bool:
+        """Gracefully stop the managed LoRA worker via POST /shutdown."""
+        try:
+            self._http_json(f"{self.worker_url}/shutdown", payload={}, timeout=3)
+        except Exception:
+            pass
+
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if not self.is_finetuned_worker_ready():
+                if self._worker_proc is not None and self._worker_proc.poll() is None:
+                    try:
+                        self._worker_proc.terminate()
+                        self._worker_proc.wait(timeout=3)
+                    except Exception:
+                        pass
+                self._worker_proc = None
+                return True
+            time.sleep(0.5)
+
+        if self._worker_proc is not None and self._worker_proc.poll() is None:
+            try:
+                self._worker_proc.kill()
+            except Exception:
+                pass
+            self._worker_proc = None
+        return not self.is_finetuned_worker_ready()
+
+    def restart_worker(self) -> bool:
+        """Controlled graceful restart of the LoRA worker."""
+        logger.info("Restarting fine-tuned LoRA worker...")
+        self.stop_worker()
+        time.sleep(1.0)
+        return self.ensure_finetuned_worker()
 
     def _generate_finetuned(self, messages: List[Dict[str, str]], temperature: float, max_tokens: int) -> dict:
         if not self.ensure_finetuned_worker():
             raise RuntimeError(self.last_error or "Fine-tuned worker unavailable")
 
-        res = self._http_json(
-            f"{self.worker_url}/generate",
-            payload={
-                "messages": messages,
-                "temperature": temperature,
-                "max_new_tokens": max_tokens,
-            },
-            timeout=self.timeout_sec,
-        )
-        self.active_backend = "finetuned"
-        self.last_error = None
-        return {
-            "content": res["content"],
-            "model": res.get("model", "chancellor-qwen3-4b-lora"),
-            "backend": "finetuned",
-            "latency_s": res.get("latency_s"),
-        }
+        attempts = 0
+        while True:
+            try:
+                res = self._http_json(
+                    f"{self.worker_url}/generate",
+                    payload={
+                        "messages": messages,
+                        "temperature": temperature,
+                        "max_new_tokens": max_tokens,
+                    },
+                    timeout=self.timeout_sec,
+                )
+                content = res.get("content") if isinstance(res, dict) else None
+                if not isinstance(content, str) or not content.strip():
+                    raise ValueError("Worker returned empty or invalid response payload.")
+
+                self.active_backend = "finetuned"
+                self.fallback_active = False
+                self.last_successful_inference = _utc_now()
+                self.last_inference_latency_s = res.get("latency_s")
+                self.last_error = None
+                return {
+                    "content": content.strip(),
+                    "model": res.get("model", "chancellor-qwen3-4b-lora"),
+                    "backend": "finetuned",
+                    "latency_s": res.get("latency_s"),
+                }
+            except urllib.error.HTTPError as e:
+                if e.code == 507:
+                    raise RuntimeError("LoRA worker reported CUDA out of memory.") from e
+                raise RuntimeError(f"LoRA worker HTTP error ({e.code}).") from e
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                attempts += 1
+                if attempts <= self.max_recovery_attempts and not isinstance(e, TimeoutError):
+                    self.recovery_attempts += 1
+                    logger.warning(f"LoRA worker connection failed ({type(e).__name__}); attempting recovery #{self.recovery_attempts}...")
+                    if self.restart_worker():
+                        continue
+                raise RuntimeError(f"LoRA worker unavailable ({type(e).__name__}).") from e
 
     def _generate_ollama(self, messages: List[Dict[str, str]], temperature: float) -> dict:
         t0 = time.time()
-        response = ollama.chat(
-            model=self.ollama_model,
-            messages=messages,
-            options={"temperature": temperature},
-        )
+        try:
+            response = ollama.chat(
+                model=self.ollama_model,
+                messages=messages,
+                options={"temperature": temperature},
+            )
+        except Exception as e:
+            raise RuntimeError(f"Ollama inference failed ({type(e).__name__}).") from e
+
+        content = response.get("message", {}).get("content", "")
+        if not isinstance(content, str) or not content.strip():
+            raise RuntimeError("Ollama returned an empty response.")
+
+        latency = round(time.time() - t0, 2)
         self.active_backend = "ollama"
+        self.last_successful_inference = _utc_now()
+        self.last_inference_latency_s = latency
         return {
-            "content": response["message"]["content"],
+            "content": content.strip(),
             "model": self.ollama_model,
             "backend": "ollama",
-            "latency_s": round(time.time() - t0, 2),
+            "latency_s": latency,
         }
 
     def generate(
@@ -153,44 +299,127 @@ class LLMService:
         max_tokens: int = 240,
         backend_override: Optional[str] = None,
     ) -> dict:
-        """
-        Generate a response using the configured backend with automatic fallback to Ollama.
-        Never crashes the app on model failure; raises RuntimeError only if ALL backends fail.
-        """
+        self.total_requests += 1
         mode = (backend_override or self.backend_mode).lower()
 
         if mode == "ollama":
-            return self._generate_ollama(messages, temperature)
+            self.fallback_active = False
+            try:
+                return self._generate_ollama(messages, temperature)
+            except Exception as e:
+                self._record_error(str(e))
+                raise
 
         if mode in ("finetuned", "auto"):
             try:
                 return self._generate_finetuned(messages, temperature, max_tokens)
             except Exception as e:
-                self.last_error = str(e)
-                logger.warning(f"Fine-tuned backend failed ({e}); falling back to Ollama ({self.ollama_model}).")
-                if mode == "finetuned" and os.getenv("ALLOW_FALLBACK", "1") != "1":
+                self._record_error(str(e))
+                logger.warning(f"Fine-tuned backend failed ({e}).")
+                if not self.allow_fallback:
                     raise
-                return self._generate_ollama(messages, temperature)
+                logger.info(f"Falling back to Ollama ({self.ollama_model}).")
+                try:
+                    res = self._generate_ollama(messages, temperature)
+                    self.fallback_active = True
+                    return res
+                except Exception as oe:
+                    self._record_error(f"Primary and fallback failed: {oe}")
+                    raise RuntimeError("Both fine-tuned model and Ollama fallback are unavailable.") from oe
 
         raise ValueError(f"Unsupported MODEL_BACKEND: {mode}")
 
     def get_status(self) -> dict:
-        worker_ready = self.is_finetuned_worker_ready()
-        ollama_ok = False
-        try:
-            ollama.list()
-            ollama_ok = True
-        except Exception:
-            pass
+        """Return sanitized runtime model status (no secrets or private filesystem paths)."""
+        worker_health = self.get_worker_health(timeout=2)
+        worker_ready = bool(worker_health and worker_health.get("status") == "ok")
+        ollama_ok = self.is_ollama_ready()
+        gpu = get_gpu_telemetry()
+
+        if worker_ready:
+            active_model = "chancellor-qwen3-4b-lora"
+            ready = True
+        elif ollama_ok and self.allow_fallback:
+            active_model = self.ollama_model
+            ready = True
+        else:
+            active_model = None
+            ready = False
 
         return {
-            "configured_mode": self.backend_mode,
+            "configured_backend": self.backend_mode,
             "active_backend": self.active_backend,
-            "finetuned_adapter_exists": os.path.exists(ADAPTER_DIR),
-            "finetuned_worker_ready": worker_ready,
-            "ollama_ready": ollama_ok,
-            "ollama_model": self.ollama_model,
-            "last_error": self.last_error,
+            "active_model": active_model,
+            "model_ready": ready,
+            "fallback_enabled": self.allow_fallback,
+            "fallback_active": self.fallback_active,
+            "lora_worker": {
+                "status": worker_health.get("status") if worker_health else "offline",
+                "ready": worker_ready,
+                "vram_allocated_gb": worker_health.get("vram_allocated_gb") if worker_health else None,
+                "requests_served": worker_health.get("requests_served") if worker_health else 0,
+                "errors_count": worker_health.get("errors_count") if worker_health else 0,
+            },
+            "ollama": {
+                "available": ollama_ok,
+                "model": self.ollama_model,
+            },
+            "gpu": {
+                "available": gpu.get("available"),
+                "name": gpu.get("name"),
+                "total_mb": gpu.get("total_mb"),
+                "used_mb": gpu.get("used_mb"),
+                "free_mb": gpu.get("free_mb"),
+            },
+            "metrics": {
+                "total_requests": self.total_requests,
+                "total_errors": self.total_errors,
+                "recovery_attempts": self.recovery_attempts,
+                "last_successful_inference": self.last_successful_inference,
+                "last_inference_latency_s": self.last_inference_latency_s,
+                "last_error": self.last_error,
+                "last_error_at": self.last_error_at,
+            },
+        }
+
+    def get_info(self) -> dict:
+        """Return verified model architecture and configuration metadata."""
+        adapter_meta = {}
+        if os.path.exists(ADAPTER_CONFIG):
+            try:
+                cfg = json.load(open(ADAPTER_CONFIG, "r", encoding="utf-8"))
+                adapter_meta = {
+                    "peft_type": cfg.get("peft_type"),
+                    "base_model_name": cfg.get("base_model_name_or_path"),
+                    "lora_r": cfg.get("r"),
+                    "lora_alpha": cfg.get("lora_alpha"),
+                    "target_modules": cfg.get("target_modules"),
+                }
+            except Exception:
+                pass
+
+        gpu = get_gpu_telemetry()
+        return {
+            "model_name": "chancellor-qwen3-4b-lora",
+            "architecture": "Qwen3ForCausalLM",
+            "fine_tuned": os.path.exists(ADAPTER_CONFIG),
+            "backend_type": "unsloth-lora-worker (with ollama fallback)",
+            "quantization": "4-bit NF4 (bitsandbytes)",
+            "device": gpu.get("name") if gpu.get("available") else "cpu / fallback",
+            "adapter_config": adapter_meta,
+            "runtime_config": {
+                "configured_backend": self.backend_mode,
+                "timeout_sec": self.timeout_sec,
+                "startup_timeout_sec": self.startup_timeout_sec,
+                "min_free_vram_mb": self.min_free_vram_mb,
+                "max_recovery_attempts": self.max_recovery_attempts,
+                "allow_fallback": self.allow_fallback,
+            },
+            "fallback_model": {
+                "backend": "ollama",
+                "model_name": self.ollama_model,
+                "quantization": "Q4_K_M (GGUF via Ollama)",
+            },
         }
 
 

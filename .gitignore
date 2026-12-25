@@ -22,6 +22,8 @@ frontend/.vite/
 .pytest_cache/
 .mypy_cache/
 unsloth_compiled_cache/
+models/.lora_worker.pid
+*.pid
 tmp/
 *.tmp
 
