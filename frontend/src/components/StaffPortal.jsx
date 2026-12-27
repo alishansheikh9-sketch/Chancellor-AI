@@ -8,8 +8,10 @@ import {
   ImeiManagementSection,
   StaffAdminSection,
 } from './ImeiExchangeDealerSection';
+import AgentAssistantSection from './AgentAssistantSection';
 
 const SUB_TABS = [
+  { id: 'agent', label: 'Agent Assistant', roles: ['ADMIN', 'MANAGER', 'STAFF', 'VIEWER'] },
   { id: 'sale', label: 'Record Sale & Stock', roles: ['ADMIN', 'MANAGER', 'STAFF'] },
   { id: 'sales-history', label: 'Sales History', roles: ['ADMIN', 'MANAGER', 'STAFF'] },
   { id: 'imei', label: 'IMEI Management', roles: ['ADMIN', 'MANAGER', 'STAFF'] },
@@ -42,14 +44,16 @@ export default function StaffPortal({
       <StaffProfileBar user={user} onLogout={onLogout} />
 
       {user.role === 'VIEWER' ? (
-        <div className="card">
-          <div className="alert-banner warning" role="status">
-            <AlertTriangle size={16} />
-            <span>
-              Your account role is <strong>VIEWER</strong> (read-only). You can inspect Live Inventory and use the AI
-              Customer Assistant, while sales, stock adjustments, IMEI, and admin tools are restricted by the backend.
-            </span>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          <div className="card">
+            <div className="alert-banner warning" role="status" style={{ marginBottom: 0 }}>
+              <AlertTriangle size={16} />
+              <span>
+                Your account role is <strong>VIEWER</strong> (read-only). You can run read-only Agent queries, inspect Live Inventory, and use the AI Customer Assistant.
+              </span>
+            </div>
           </div>
+          <AgentAssistantSection userRole={user.role} onRefreshInventory={onRefreshInventory} />
         </div>
       ) : (
         <>
@@ -67,6 +71,10 @@ export default function StaffPortal({
               </button>
             ))}
           </div>
+
+          {activeSubTab === 'agent' && (
+            <AgentAssistantSection userRole={user.role} onRefreshInventory={onRefreshInventory} />
+          )}
 
           {activeSubTab === 'sale' && (
             <div className="staff-grid">

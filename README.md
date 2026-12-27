@@ -1,7 +1,7 @@
 # CHANCELLOR ELECTRONICS — AI Business Assistant (Chancellor AI)
 **Project Roadmap & Progress Report**  
 **Status Date:** 27 December 2026  
-**Current Phase:** Phase 14 Completed (System Audit, Testing, Security & Performance) | Ready for Phase 15 (LangGraph Agentic AI Integration)
+**Current Phase:** Phase 15 Completed (LangGraph Agentic AI Integration, Agent API & Human Approvals) | Ready for Phase 16 (Final Deployment & CCP Submission)
 
 ---
 
@@ -61,6 +61,12 @@ The assistant answers customer and staff queries regarding product availability,
   - Covered New and Used iPhones (82%–100% Battery), PTA/JV/Non-PTA statuses, Samsung Galaxy series, Google Pixel, Earbuds, Smartwatches, and Fast Chargers.
   - Included items with `stock: 0` (iPhone 15 Plus, Galaxy S22) to test out-of-stock signaling.
 - **Vector Database Ingestion**: Rebuilt ChromaDB collection (`./chroma_db`) with rich multi-line representations and structured numeric metadata.
+
+### Phase 15 — LangGraph Agentic AI Integration, Agent API & Approvals (COMPLETED)
+- **FastAPI Agent API (`backend/routes/agent.py`, `backend/services/agent_service.py`)**: `POST /agent/run`, `GET /agent/status`, `GET /agent/executions`, and `/agent/approvals/*` (`create`, `list`, `get`, `approve`, `reject`) with JWT RBAC, idempotency deduplication, timeouts, max iterations, and SQL/IMEI guards.
+- **LangGraph + Live Tools (`agents/graph.py`, `agents/tools.py`)**: Reuses `models/llm_service.py` (LoRA `:11435` + Ollama `qwen3:4b` fallback), 9 read-only tools, `get_sales_report` (`ADMIN`/`MANAGER`), and 4 human-approval write-proposal tools (`propose_record_sale`, `propose_update_stock`, `propose_register_imei`, `propose_create_exchange`).
+- **Frontend Agent Assistant (`frontend/src/components/AgentAssistantSection.jsx`)**: Dedicated Staff Portal Agent tab with tool activity trace, execution history, and `ADMIN`/`MANAGER` Approve/Reject modal controls.
+- **Verification**: `tests/test_phase15_agent.py` **11/11 PASS** | `frontend/tests/agent.test.mjs` **3/3 PASS** | `npm run lint` & `npm run build` **PASS** | Live HTTP E2E **PASS**. Reports: [`docs/phase15_agent_architecture.md`](docs/phase15_agent_architecture.md), [`docs/phase15_agent_api.md`](docs/phase15_agent_api.md), [`docs/phase15_approval_workflow.md`](docs/phase15_approval_workflow.md), [`docs/phase15_security_report.md`](docs/phase15_security_report.md), [`docs/phase15_test_report.md`](docs/phase15_test_report.md), [`docs/phase15_performance_report.md`](docs/phase15_performance_report.md).
 
 ### Phase 14 — Complete System Audit, Testing, Security & Performance (COMPLETED)
 - **Full-Stack Verification**:

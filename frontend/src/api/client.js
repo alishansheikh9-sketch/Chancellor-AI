@@ -196,4 +196,30 @@ export const api = {
 
   // Admin / Dealers (Read-only)
   listDealers: () => apiRequest('/admin/dealers', { auth: true }),
+
+  // Phase 15: LangGraph Agentic AI & Approvals
+  agentStatus: () => apiRequest('/agent/status', { auth: true }),
+  runAgent: (instruction, idempotency_key = null) =>
+    apiRequest('/agent/run', {
+      method: 'POST',
+      body: idempotency_key ? { instruction, idempotency_key } : { instruction },
+      auth: true,
+    }),
+  listAgentExecutions: () => apiRequest('/agent/executions', { auth: true }),
+  listAgentApprovals: (status = '') =>
+    apiRequest(`/agent/approvals${status ? `?status=${encodeURIComponent(status)}` : ''}`, {
+      auth: true,
+    }),
+  approveAgentAction: (approvalId, decision_note = '') =>
+    apiRequest(`/agent/approvals/${encodeURIComponent(approvalId)}/approve`, {
+      method: 'POST',
+      body: { decision_note: decision_note || null },
+      auth: true,
+    }),
+  rejectAgentAction: (approvalId, decision_note = '') =>
+    apiRequest(`/agent/approvals/${encodeURIComponent(approvalId)}/reject`, {
+      method: 'POST',
+      body: { decision_note: decision_note || null },
+      auth: true,
+    }),
 };

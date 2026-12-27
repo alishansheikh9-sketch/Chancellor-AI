@@ -1,7 +1,7 @@
 # Chancellor AI — Phase 10–16 Issue Tracker & Roadmap
 
 **Last Updated:** 27 December 2026  
-**Completed:** Phases 1–14  
+**Completed:** Phases 1–15  
 
 ---
 

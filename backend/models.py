@@ -182,3 +182,46 @@ class DealerPayment(Base):
     payment_method = Column(String(40), default="cash")
     reference      = Column(String(100))
     paid_at        = Column(DateTime, default=datetime.utcnow)
+
+
+# ── Phase 15: LangGraph Agent Executions & Human Approvals ────────────────────
+class AgentExecution(Base):
+    __tablename__ = "agent_executions"
+
+    id               = Column(Integer, primary_key=True, index=True)
+    execution_id     = Column(String(64), unique=True, nullable=False, index=True)
+    idempotency_key  = Column(String(100), unique=True, nullable=True, index=True)
+    user_id          = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    username         = Column(String(60), nullable=False)
+    user_role        = Column(String(20), nullable=False)
+    instruction      = Column(Text, nullable=False)
+    status           = Column(String(30), nullable=False, index=True)  # completed, needs_approval, failed
+    message          = Column(Text, nullable=False)
+    tool_calls_json  = Column(Text, default="[]", nullable=False)
+    result_data_json = Column(Text, default="{}", nullable=False)
+    approval_id      = Column(String(64), nullable=True, index=True)
+    model_backend    = Column(String(40), nullable=True)
+    latency_s        = Column(Float, nullable=True)
+    created_at       = Column(DateTime, default=datetime.utcnow)
+
+
+class AgentApproval(Base):
+    __tablename__ = "agent_approvals"
+
+    id                    = Column(Integer, primary_key=True, index=True)
+    approval_id           = Column(String(64), unique=True, nullable=False, index=True)
+    execution_id          = Column(String(64), nullable=True, index=True)
+    requesting_user_id    = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    requesting_username   = Column(String(60), nullable=False)
+    requesting_role       = Column(String(20), nullable=False)
+    proposed_action       = Column(String(60), nullable=False, index=True)
+    validated_args_json   = Column(Text, nullable=False)
+    summary               = Column(Text, nullable=False)
+    status                = Column(String(30), default="pending", nullable=False, index=True)
+    approving_user_id     = Column(Integer, ForeignKey("users.id"), nullable=True)
+    approving_username    = Column(String(60), nullable=True)
+    decision_note         = Column(Text, nullable=True)
+    execution_result_json = Column(Text, nullable=True)
+    created_at            = Column(DateTime, default=datetime.utcnow)
+    expires_at            = Column(DateTime, nullable=False)
+    decided_at            = Column(DateTime, nullable=True)

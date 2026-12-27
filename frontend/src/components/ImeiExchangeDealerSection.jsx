@@ -622,12 +622,11 @@ export function StaffAdminSection() {
       <div className="card">
         <h2 className="card-title">Staff Directory ({users.length})</h2>
         <div tabIndex={0} role="region" aria-label="Staff Users Table" className="table-wrapper">
-          <table>
+          <table style={{ fontSize: '0.84rem' }}>
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Username</th>
-                <th>Full Name</th>
+                <th>User</th>
+                <th>Name</th>
                 <th>Role</th>
                 <th>Status</th>
               </tr>
@@ -635,8 +634,7 @@ export function StaffAdminSection() {
             <tbody>
               {users.map((u) => (
                 <tr key={u.id}>
-                  <td>#{u.id}</td>
-                  <td>@{u.username}</td>
+                  <td><strong>@{u.username}</strong> <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>#{u.id}</span></td>
                   <td>{u.full_name}</td>
                   <td><span className="badge badge-cpid">{u.role}</span></td>
                   <td>{u.is_active ? 'Active' : 'Inactive'}</td>

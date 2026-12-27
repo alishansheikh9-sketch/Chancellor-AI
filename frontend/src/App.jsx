@@ -19,6 +19,7 @@ export function App() {
   const [authNotice, setAuthNotice] = useState('');
 
   const [products, setProducts] = useState([]);
+  const [allProducts, setAllProducts] = useState([]);
   const [loadingProducts, setLoadingProducts] = useState(false);
   const [inventoryError, setInventoryError] = useState('');
   const [filters, setFilters] = useState({
@@ -76,13 +77,25 @@ export function App() {
     setLoadingProducts(true);
     setInventoryError('');
     try {
-      const data = await api.listInventory(filters);
-      const items = Array.isArray(data)
-        ? data
-        : Array.isArray(data?.products)
-          ? data.products
+      const hasFilters = Boolean(filters.brand || filters.category || filters.inStock);
+      const [filteredData, unfilteredData] = await Promise.all([
+        api.listInventory(filters),
+        hasFilters ? api.listInventory({}) : Promise.resolve(null),
+      ]);
+      const filteredItems = Array.isArray(filteredData)
+        ? filteredData
+        : Array.isArray(filteredData?.products)
+          ? filteredData.products
           : [];
-      setProducts(items);
+      const fullItems = unfilteredData
+        ? (Array.isArray(unfilteredData)
+            ? unfilteredData
+            : Array.isArray(unfilteredData?.products)
+              ? unfilteredData.products
+              : filteredItems)
+        : filteredItems;
+      setProducts(filteredItems);
+      setAllProducts(fullItems);
     } catch (err) {
       setInventoryError(err.message || 'Failed to load inventory.');
     } finally {
@@ -246,7 +259,7 @@ export function App() {
             <StaffPortal
               user={user}
               authNotice={authNotice}
-              products={products}
+              products={allProducts}
               onLoginSuccess={handleLoginSuccess}
               onLogout={() => handleLogout('Signed out successfully.')}
               onRefreshInventory={loadInventory}

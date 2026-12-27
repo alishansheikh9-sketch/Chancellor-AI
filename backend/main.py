@@ -31,7 +31,7 @@ from sqlalchemy import text
 from backend.database import SessionLocal, engine
 from backend.migrations import run_migrations
 from backend.models import Product
-from backend.routes import admin, auth, chat, imei, inventory, sales, system
+from backend.routes import admin, agent, auth, chat, imei, inventory, sales, system
 from backend.schemas import HealthResponse
 from models.llm_service import llm_service
 
@@ -73,6 +73,7 @@ app.include_router(inventory.router)
 app.include_router(imei.router)
 app.include_router(sales.router)
 app.include_router(admin.router)
+app.include_router(agent.router)
 
 
 @app.get("/", response_model=HealthResponse, tags=["Health"], summary="Legacy API health check")
