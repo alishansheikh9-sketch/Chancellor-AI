@@ -70,7 +70,7 @@
     {
       "name": "15. Admin DB backup & PRAGMA integrity_check",
       "ok": true,
-      "detail": "chancellor_backup_20261225_181318.db"
+      "detail": "chancellor_backup_20261227_145823.db"
     },
     {
       "name": "17. Full IMEI numbers absent from audit logs",
