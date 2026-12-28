@@ -66,6 +66,12 @@ class LLMService:
         self.allow_fallback = os.getenv("ALLOW_FALLBACK", "1") == "1"
         self.max_concurrent = max(1, int(os.getenv("LLM_MAX_CONCURRENT", "1")))
         self.queue_timeout_sec = int(os.getenv("LLM_QUEUE_TIMEOUT_SEC", "90"))
+        self.cloud_api_key = os.getenv("CLOUD_LLM_API_KEY", "").strip()
+        self.cloud_base_url = os.getenv(
+            "CLOUD_LLM_BASE_URL",
+            "https://api.groq.com/openai/v1/chat/completions",
+        ).strip()
+        self.cloud_model = os.getenv("CLOUD_LLM_MODEL", "llama-3.1-8b-instant").strip()
 
         self._start_lock = threading.Lock()
         self._infer_semaphore = threading.Semaphore(self.max_concurrent)
@@ -295,6 +301,53 @@ class LLMService:
             "latency_s": latency,
         }
 
+    def _generate_cloud_api(self, messages: List[Dict[str, str]], temperature: float, max_tokens: int) -> dict:
+        if not self.cloud_api_key:
+            raise RuntimeError("CLOUD_LLM_API_KEY is not configured.")
+        t0 = time.time()
+        payload = {
+            "model": self.cloud_model,
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+        }
+        req = urllib.request.Request(
+            self.cloud_base_url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self.cloud_api_key}",
+                "User-Agent": "ChancellorAI/1.0",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout_sec) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            raise RuntimeError(f"Cloud LLM HTTP error ({e.code}).") from e
+        except Exception as e:
+            raise RuntimeError(f"Cloud LLM request failed ({type(e).__name__}).") from e
+
+        choices = data.get("choices") or []
+        content = ""
+        if choices and isinstance(choices[0], dict):
+            content = (choices[0].get("message") or {}).get("content", "")
+        if not isinstance(content, str) or not content.strip():
+            raise RuntimeError("Cloud LLM returned an empty response.")
+
+        latency = round(time.time() - t0, 2)
+        self.active_backend = "cloud"
+        self.last_successful_inference = _utc_now()
+        self.last_inference_latency_s = latency
+        self.last_error = None
+        return {
+            "content": content.strip(),
+            "model": self.cloud_model,
+            "backend": "cloud",
+            "latency_s": latency,
+        }
+
     def generate(
         self,
         messages: List[Dict[str, str]],
@@ -320,6 +373,14 @@ class LLMService:
                     self._record_error(str(e))
                     raise
 
+            if mode == "cloud":
+                self.fallback_active = False
+                try:
+                    return self._generate_cloud_api(messages, temperature, max_tokens)
+                except Exception as e:
+                    self._record_error(str(e))
+                    raise
+
             if mode in ("finetuned", "auto"):
                 try:
                     return self._generate_finetuned(messages, temperature, max_tokens)
@@ -334,6 +395,15 @@ class LLMService:
                         self.fallback_active = True
                         return res
                     except Exception as oe:
+                        if self.cloud_api_key:
+                            logger.info(f"Falling back to Cloud LLM ({self.cloud_model}).")
+                            try:
+                                res = self._generate_cloud_api(messages, temperature, max_tokens)
+                                self.fallback_active = True
+                                return res
+                            except Exception as ce:
+                                self._record_error(f"All backends failed: {ce}")
+                                raise RuntimeError("Fine-tuned, Ollama, and Cloud LLM backends are unavailable.") from ce
                         self._record_error(f"Primary and fallback failed: {oe}")
                         raise RuntimeError("Both fine-tuned model and Ollama fallback are unavailable.") from oe
 
@@ -353,6 +423,9 @@ class LLMService:
             ready = True
         elif ollama_ok and self.allow_fallback:
             active_model = self.ollama_model
+            ready = True
+        elif self.cloud_api_key and (self.backend_mode == "cloud" or self.allow_fallback):
+            active_model = self.cloud_model
             ready = True
         else:
             active_model = None

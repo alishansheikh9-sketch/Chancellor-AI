@@ -1,0 +1,11 @@
+# Chancellor AI — Netlify Static Frontend Configuration
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+# SPA client-side routing fallback
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

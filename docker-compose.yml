@@ -1,0 +1,24 @@
+services:
+  chancellor-api:
+    build: .
+    container_name: chancellor-ai-api
+    ports:
+      - "8000:7860"
+    environment:
+      PORT: "7860"
+      MODEL_BACKEND: "${MODEL_BACKEND:-cloud}"
+      CLOUD_LLM_API_KEY: "${CLOUD_LLM_API_KEY:-}"
+      CLOUD_LLM_BASE_URL: "${CLOUD_LLM_BASE_URL:-https://api.groq.com/openai/v1/chat/completions}"
+      CLOUD_LLM_MODEL: "${CLOUD_LLM_MODEL:-llama-3.1-8b-instant}"
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY:-replace-with-strong-64-char-secret}"
+      ADMIN_USERNAME: "${ADMIN_USERNAME:-admin}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-replace-with-strong-password}"
+      CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost:5173,https://your-site.netlify.app}"
+      DATABASE_URL: "sqlite:////data/chancellor.db"
+      CHROMA_DB_PATH: "/data/chroma_db"
+    volumes:
+      - chancellor_data:/data
+    restart: unless-stopped
+
+volumes:
+  chancellor_data:
