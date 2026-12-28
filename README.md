@@ -1,7 +1,7 @@
 # CHANCELLOR ELECTRONICS — AI Business Assistant (Chancellor AI)
 **Project Roadmap & Progress Report**  
-**Status Date:** 27 December 2026  
-**Current Phase:** Phase 15 Completed (LangGraph Agentic AI Integration, Agent API & Human Approvals) | Ready for Phase 16 (Final Deployment & CCP Submission)
+**Status Date:** 29 December 2026  
+**Current Phase:** Phase 16 Completed (Final Verification, Local Deployment, Cloud Prep & CCP Submission Ready)
 
 ---
 
@@ -61,6 +61,12 @@ The assistant answers customer and staff queries regarding product availability,
   - Covered New and Used iPhones (82%–100% Battery), PTA/JV/Non-PTA statuses, Samsung Galaxy series, Google Pixel, Earbuds, Smartwatches, and Fast Chargers.
   - Included items with `stock: 0` (iPhone 15 Plus, Galaxy S22) to test out-of-stock signaling.
 - **Vector Database Ingestion**: Rebuilt ChromaDB collection (`./chroma_db`) with rich multi-line representations and structured numeric metadata.
+
+### Phase 16 — Final Verification, Local Deployment & CCP Submission (COMPLETED)
+- **Windows Demo Launchers**: `start_chancellor.bat`, `check_chancellor.bat` (`scripts/check_chancellor.py`), and `stop_chancellor.bat` verified end-to-end.
+- **GPU Concurrency Guard**: Added `LLM_MAX_CONCURRENT=1` semaphore in `models/llm_service.py` (`3/3` concurrent Agent requests in `8.331s`, `2,825 MiB` free VRAM).
+- **Interactive UI & Mobile Fix**: Verified `AI Assistant`, `Live Inventory`, `STAFF`/`ADMIN` Agent approvals & rejections, and Mobile `390x844` layout in Chromium (`0` console errors).
+- **Production Prep & Final Docs**: `production.env.example`, `backend/init_production_db.py`, [`docs/final/final_project_report.md`](docs/final/final_project_report.md), [`docs/final/phase16_final_report.md`](docs/final/phase16_final_report.md), and [`docs/final/presentation/`](docs/final/presentation/presentation_outline.md).
 
 ### Phase 15 — LangGraph Agentic AI Integration, Agent API & Approvals (COMPLETED)
 - **FastAPI Agent API (`backend/routes/agent.py`, `backend/services/agent_service.py`)**: `POST /agent/run`, `GET /agent/status`, `GET /agent/executions`, and `/agent/approvals/*` (`create`, `list`, `get`, `approve`, `reject`) with JWT RBAC, idempotency deduplication, timeouts, max iterations, and SQL/IMEI guards.

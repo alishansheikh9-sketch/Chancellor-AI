@@ -64,8 +64,11 @@ class LLMService:
         self.min_free_vram_mb = int(os.getenv("MIN_FREE_VRAM_MB", "3500"))
         self.max_recovery_attempts = int(os.getenv("MAX_RECOVERY_ATTEMPTS", "1"))
         self.allow_fallback = os.getenv("ALLOW_FALLBACK", "1") == "1"
+        self.max_concurrent = max(1, int(os.getenv("LLM_MAX_CONCURRENT", "1")))
+        self.queue_timeout_sec = int(os.getenv("LLM_QUEUE_TIMEOUT_SEC", "90"))
 
         self._start_lock = threading.Lock()
+        self._infer_semaphore = threading.Semaphore(self.max_concurrent)
         self._worker_proc: Optional[subprocess.Popen] = None
 
         self.active_backend: str = "uninitialized"
@@ -302,32 +305,41 @@ class LLMService:
         self.total_requests += 1
         mode = (backend_override or self.backend_mode).lower()
 
-        if mode == "ollama":
-            self.fallback_active = False
-            try:
-                return self._generate_ollama(messages, temperature)
-            except Exception as e:
-                self._record_error(str(e))
-                raise
+        acquired = self._infer_semaphore.acquire(timeout=self.queue_timeout_sec)
+        if not acquired:
+            msg = f"LLM inference queue busy (waited {self.queue_timeout_sec}s)."
+            self._record_error(msg)
+            raise TimeoutError(msg)
 
-        if mode in ("finetuned", "auto"):
-            try:
-                return self._generate_finetuned(messages, temperature, max_tokens)
-            except Exception as e:
-                self._record_error(str(e))
-                logger.warning(f"Fine-tuned backend failed ({e}).")
-                if not self.allow_fallback:
-                    raise
-                logger.info(f"Falling back to Ollama ({self.ollama_model}).")
+        try:
+            if mode == "ollama":
+                self.fallback_active = False
                 try:
-                    res = self._generate_ollama(messages, temperature)
-                    self.fallback_active = True
-                    return res
-                except Exception as oe:
-                    self._record_error(f"Primary and fallback failed: {oe}")
-                    raise RuntimeError("Both fine-tuned model and Ollama fallback are unavailable.") from oe
+                    return self._generate_ollama(messages, temperature)
+                except Exception as e:
+                    self._record_error(str(e))
+                    raise
 
-        raise ValueError(f"Unsupported MODEL_BACKEND: {mode}")
+            if mode in ("finetuned", "auto"):
+                try:
+                    return self._generate_finetuned(messages, temperature, max_tokens)
+                except Exception as e:
+                    self._record_error(str(e))
+                    logger.warning(f"Fine-tuned backend failed ({e}).")
+                    if not self.allow_fallback:
+                        raise
+                    logger.info(f"Falling back to Ollama ({self.ollama_model}).")
+                    try:
+                        res = self._generate_ollama(messages, temperature)
+                        self.fallback_active = True
+                        return res
+                    except Exception as oe:
+                        self._record_error(f"Primary and fallback failed: {oe}")
+                        raise RuntimeError("Both fine-tuned model and Ollama fallback are unavailable.") from oe
+
+            raise ValueError(f"Unsupported MODEL_BACKEND: {mode}")
+        finally:
+            self._infer_semaphore.release()
 
     def get_status(self) -> dict:
         """Return sanitized runtime model status (no secrets or private filesystem paths)."""

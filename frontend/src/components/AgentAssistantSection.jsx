@@ -106,7 +106,7 @@ export default function AgentAssistantSection({ userRole, onRefreshInventory }) 
   ];
 
   return (
-    <div style={{ display: 'grid', gap: '1.5rem' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '1.5rem', minWidth: 0 }}>
       <div className="staff-grid">
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -126,7 +126,7 @@ export default function AgentAssistantSection({ userRole, onRefreshInventory }) 
                 key={q}
                 type="button"
                 className="btn-secondary"
-                style={{ minHeight: '32px', padding: '0.35rem 0.7rem', fontSize: '0.76rem' }}
+                style={{ minHeight: '32px', padding: '0.35rem 0.7rem', fontSize: '0.76rem', whiteSpace: 'normal', textAlign: 'left', maxWidth: '100%' }}
                 onClick={() => setInstruction(q)}
                 disabled={running}
               >
